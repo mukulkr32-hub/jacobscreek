@@ -1,16 +1,18 @@
 import { motion } from "framer-motion";
-import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
+import { useCart } from "@/lib/cart-context";
 
 interface ProductCardProps {
+  id: string;
   title: string;
-  price: string;
+  price: number;
   description: string;
   image: string;
   delay?: number;
 }
 
-export function ProductCard({ title, price, description, image, delay = 0 }: ProductCardProps) {
+export function ProductCard({ id, title, price, description, image, delay = 0 }: ProductCardProps) {
+  const { addToCart } = useCart();
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -31,15 +33,18 @@ export function ProductCard({ title, price, description, image, delay = 0 }: Pro
       <div className="flex-1 min-w-0">
         <div className="flex justify-between items-start mb-1">
           <h3 className="font-serif text-base font-bold text-foreground truncate pr-2">{title}</h3>
-          <span className="font-bold text-foreground shrink-0">{price}</span>
         </div>
-        <p className="text-[13px] text-muted-foreground leading-snug line-clamp-2 mb-3">
+        <p className="text-[13px] text-muted-foreground leading-snug line-clamp-2 mb-3 h-[40px]">
           {description}
         </p>
         
-        <div className="flex justify-start">
-           <button className="bg-transparent border border-primary text-primary hover:bg-primary hover:text-primary-foreground text-xs font-bold py-2 px-3 rounded-lg transition-colors cursor-pointer">
-             Add to Cart
+        <div className="flex items-center gap-3 mt-2">
+           <div className="font-bold text-foreground shrink-0 text-lg">₹{price}</div>
+           <button 
+             onClick={() => addToCart({ id, name: title, price })}
+             className="bg-transparent border border-primary text-primary hover:bg-primary hover:text-primary-foreground text-xs font-bold py-2 px-4 rounded-lg transition-colors cursor-pointer ml-auto"
+           >
+             Add
            </button>
         </div>
       </div>

@@ -3,11 +3,16 @@ import { ShoppingCart, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "wouter";
+import { useCart } from "@/lib/cart-context";
+
+// We need access to the product list to map IDs to names for the alert
+// Ideally this data should be in a shared store, but importing it here works for this mockup
+import { products } from "./ProductGrid"; 
 
 export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [cartCount, setCartCount] = useState(0);
+  const { cartCount, cart } = useCart();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -16,6 +21,14 @@ export function Navbar() {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  const handleCartClick = () => {
+    const items = Object.keys(cart).map(id => {
+      const p = products.find(x => x.id === id);
+      return p ? `${p.name} x ${cart[id]}` : `Unknown Item (${id}) x ${cart[id]}`;
+    });
+    alert(items.length ? items.join('\n') : 'Cart empty');
+  };
 
   return (
     <nav
@@ -47,8 +60,8 @@ export function Navbar() {
             Contact
           </a>
           <button
-            className="bg-transparent border border-foreground text-foreground font-semibold px-3 py-2 rounded-lg text-sm hover:bg-foreground hover:text-white transition-all flex items-center gap-2"
-            onClick={() => setCartCount(c => c + 1)}
+            className="bg-transparent border border-foreground text-foreground font-semibold px-3 py-2 rounded-lg text-sm hover:bg-foreground hover:text-white transition-all flex items-center gap-2 cursor-pointer"
+            onClick={handleCartClick}
           >
             <ShoppingCart className="w-4 h-4" />
             Cart ({cartCount})
@@ -89,7 +102,7 @@ export function Navbar() {
               <Button 
                 className="w-full rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 py-6 text-lg font-bold"
                 onClick={() => {
-                  setCartCount(c => c + 1);
+                  handleCartClick();
                   setIsMobileMenuOpen(false);
                 }}
               >

@@ -3,48 +3,29 @@ import makhanaImg from "@assets/generated_images/roasted_makhana_in_a_ceramic_bo
 import sattuImg from "@assets/generated_images/sattu_puffs_in_an_artisan_bowl.png";
 import nutMixImg from "@assets/generated_images/premium_roasted_nut_mix_on_marble.png";
 
-const products = [
-  {
-    id: 1,
-    title: "Roasted Makhana",
-    price: "$5.00",
-    description: "Crunchy fox nuts roasted to perfection with a hint of sea salt.",
-    image: makhanaImg
+// Replacing static data with the user's provided data structure
+// Mapping their IDs and data to my existing image assets for better visuals
+export const products = [
+  { 
+    id: "p-makhana", 
+    name: "Maeri Roasted Makhana 100g", 
+    price: 120, 
+    desc: "Lightly roasted, crunchy, with a hint of ghee", 
+    image: makhanaImg 
   },
-  {
-    id: 2,
-    title: "Sattu Puffs",
-    price: "$4.50",
-    description: "Light, airy, and packed with protein. Seasoned with spices.",
-    image: sattuImg
+  { 
+    id: "p-sattu", 
+    name: "Maeri Sattu Puff 50g", 
+    price: 60, 
+    desc: "Savory, healthy sattu puff snack", 
+    image: sattuImg 
   },
-  {
-    id: 3,
-    title: "Artisan Nut Mix",
-    price: "$8.00",
-    description: "Premium blend of almonds, cashews, and pistachios.",
-    image: nutMixImg
-  },
-  {
-    id: 4,
-    title: "Peri Peri Makhana",
-    price: "$5.50",
-    description: "Our classic roasted makhana with a spicy kick of peri peri.",
-    image: makhanaImg
-  },
-  {
-    id: 5,
-    title: "Masala Cashews",
-    price: "$9.00",
-    description: "Whole cashews roasted with a special pepper masala blend.",
-    image: nutMixImg
-  },
-  {
-    id: 6,
-    title: "Jaggery Peanuts",
-    price: "$4.00",
-    description: "Crunchy peanuts coated in organic jaggery and sesame seeds.",
-    image: sattuImg
+  { 
+    id: "p-nuts", 
+    name: "Maeri Nut Mix 150g", 
+    price: 220, 
+    desc: "Almonds, peanuts & roasted seeds mix", 
+    image: nutMixImg 
   }
 ];
 
@@ -58,9 +39,10 @@ export function ProductGrid() {
           {products.map((product, index) => (
             <ProductCard 
               key={product.id}
-              title={product.title}
+              id={product.id}
+              title={product.name}
               price={product.price}
-              description={product.description}
+              description={product.desc}
               image={product.image}
               delay={index * 0.05}
             />

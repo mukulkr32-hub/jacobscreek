@@ -1,0 +1,62 @@
+// Simple client-side product data & cart (drop into static repl)
+const products = [
+  { id:"p-makhana", name:"Maeri Roasted Makhana 100g", price:120, desc:"Lightly roasted, crunchy, with a hint of ghee", img:"https://images.unsplash.com/photo-1604908177522-76fa3b0f1e0b?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=1f4f1b2e7a3f8b2a7ae5c5b4d8b9f9b2" },
+  { id:"p-sattu", name:"Maeri Sattu Puff 50g", price:60, desc:"Savory, healthy sattu puff snack", img:"https://images.unsplash.com/photo-1584308970216-64aa1d0f3a8a?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=683c4ad9c2dd9b7f7d2b1f5b8a5a7b8d" },
+  { id:"p-nuts", name:"Maeri Nut Mix 150g", price:220, desc:"Almonds, peanuts & roasted seeds mix", img:"https://images.unsplash.com/photo-1512058564366-c9e3a0d25b0d?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=2a9bdc77d7f8d4af4a6c6f1a6f6e5b7b" }
+];
+
+const grid = document.getElementById('productsGrid');
+const cartBtn = document.getElementById('cartBtn');
+let cart = {};
+
+// render products
+function renderProducts(){
+  grid.innerHTML = '';
+  products.forEach(p=>{
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.innerHTML = `
+      <img src="${p.img}" alt="${p.name}">
+      <div class="info">
+        <h4>${p.name}</h4>
+        <p>${p.desc}</p>
+        <div style="display:flex;align-items:center;gap:12px;margin-top:8px">
+          <div class="price">₹${p.price}</div>
+          <button class="add-btn" onclick="addToCart('${p.id}')">Add</button>
+        </div>
+      </div>
+    `;
+    grid.appendChild(div);
+  });
+}
+window.addToCart = function(id){
+  const p = products.find(x=>x.id===id);
+  if(!p) return;
+  cart[id] = (cart[id]||0) + 1;
+  updateCartUI();
+  const x = document.createElement('div');
+  x.style.position='fixed';
+  x.style.right='20px';
+  x.style.bottom='20px';
+  x.style.background='#6a8f68';
+  x.style.color='#fff';
+  x.style.padding='10px 14px';
+  x.style.borderRadius='10px';
+  x.style.boxShadow='0 8px 20px rgba(0,0,0,0.12)';
+  x.textContent = `${p.name} added`;
+  document.body.appendChild(x);
+  setTimeout(()=> x.remove(),1600);
+}
+function updateCartUI(){
+  const count = Object.values(cart).reduce((s,n)=>s+n,0);
+  cartBtn.textContent = `Cart (${count})`;
+}
+cartBtn.addEventListener('click', ()=>{
+  const items = Object.keys(cart).map(id=> {
+    const p = products.find(x=>x.id===id);
+    return `${p.name} x ${cart[id]}`;
+  });
+  alert(items.length ? items.join('\n') : 'Cart empty');
+});
+
+renderProducts();
