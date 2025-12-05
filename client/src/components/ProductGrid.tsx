@@ -8,7 +8,7 @@ import cheeseImg from "@assets/generated_images/cheese_blast_popcorn.png";
 import caramelImg from "@assets/generated_images/caramel_crunch_popcorn.png";
 import butterImg from "@assets/generated_images/butter_classic_popcorn.png";
 
-// New Makhana Collection
+// Exporting directly for use in other components
 export const products = [
   { 
     id: "p-velvet", 
@@ -70,11 +70,20 @@ export const products = [
 
 export function ProductGrid() {
   return (
-    <section id="products" className="py-12 md:py-20">
+    <section id="products" className="py-20 md:py-32 relative">
+      {/* Background Decoration */}
+      <div className="absolute top-1/3 right-0 w-1/3 h-full bg-gradient-to-l from-white/40 to-transparent -z-10" />
+
       <div className="container mx-auto px-7">
-        <h2 className="font-serif text-[28px] text-foreground mb-6">Featured Flavours</h2>
+        <div className="mb-16 md:mb-24 max-w-2xl">
+          <span className="block text-primary font-bold tracking-widest uppercase text-xs mb-4">Our Collection</span>
+          <h2 className="font-serif text-4xl md:text-5xl lg:text-6xl text-foreground mb-6 leading-tight">
+            Curated Flavours <br/>
+            <span className="text-foreground/40 italic">for the mindful snacker.</span>
+          </h2>
+        </div>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-2 gap-x-8 gap-y-8">
           {products.map((product, index) => (
             <ProductCard 
               key={product.id}
@@ -83,7 +92,7 @@ export function ProductGrid() {
               price={product.price}
               description={product.desc}
               image={product.image}
-              delay={index * 0.05}
+              index={index}
             />
           ))}
         </div>
