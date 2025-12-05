@@ -4,6 +4,9 @@ import onionImg from "@assets/generated_images/golden_onion_flavored_makhana.png
 import emberImg from "@assets/generated_images/red_spicy_peri-peri_makhana.png";
 import tomatoImg from "@assets/generated_images/spiced_tomato_rice_sheets.png";
 import saltImg from "@assets/generated_images/classic_salt_rice_sheets.png";
+import cheeseImg from "@assets/generated_images/cheese_blast_popcorn.png";
+import caramelImg from "@assets/generated_images/caramel_crunch_popcorn.png";
+import butterImg from "@assets/generated_images/butter_classic_popcorn.png";
 
 // New Makhana Collection
 export const products = [
@@ -41,6 +44,27 @@ export const products = [
     price: 40, 
     desc: "Paper-thin rice crisps, lightly salted. Light as air and incredibly addictive.", 
     image: saltImg 
+  },
+  { 
+    id: "p-cheese-pop", 
+    name: "Popcorn — Cheese Blast", 
+    price: 65, 
+    desc: "Bold cheddar cheese flavor on fluffy popcorn. Cheesy goodness in every bite.", 
+    image: cheeseImg 
+  },
+  { 
+    id: "p-caramel-pop", 
+    name: "Popcorn — Caramel Crunch", 
+    price: 70, 
+    desc: "Crunchy caramel-coated popcorn. Sweet tooth satisfaction with a hint of salt.", 
+    image: caramelImg 
+  },
+  { 
+    id: "p-butter-pop", 
+    name: "Popcorn — Butter Classic", 
+    price: 60, 
+    desc: "Gourmet popped corn draped in rich, golden butter. The ultimate comfort food.", 
+    image: butterImg 
   }
 ];
 
