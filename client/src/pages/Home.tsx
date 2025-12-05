@@ -1,26 +1,40 @@
 import { motion, useScroll, useTransform } from "framer-motion";
 import { products } from "@/lib/products";
 import { ProductCard3D } from "@/components/ProductCard3D";
-import heroBg from "@assets/generated_images/bold_3d_abstract_background.png";
-import mascotMakhana from "@assets/generated_images/3d_makhana_mascot_character.png";
+import mascotFlying from "@assets/generated_images/3d_makhana_character_flying.png";
 import mascotPopcorn from "@assets/generated_images/3d_popcorn_mascot_character.png";
 import { ArrowRight, Star } from "lucide-react";
 import { Link } from "wouter";
+import { useState, useEffect } from "react";
 
 export default function Home() {
   const { scrollY } = useScroll();
   const y1 = useTransform(scrollY, [0, 500], [0, 100]);
-  const y2 = useTransform(scrollY, [0, 500], [0, -100]);
+  
+  // Mouse movement effect
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      setMousePosition({
+        x: (e.clientX / window.innerWidth - 0.5) * 40,
+        y: (e.clientY / window.innerHeight - 0.5) * 40
+      });
+    };
+    
+    window.addEventListener("mousemove", handleMouseMove);
+    return () => window.removeEventListener("mousemove", handleMouseMove);
+  }, []);
 
   return (
-    <div className="overflow-hidden">
+    <div className="overflow-hidden bg-background">
       {/* HERO SECTION */}
-      <section className="relative min-h-screen flex items-center pt-20">
-        {/* 3D Background Image */}
-        <div className="absolute inset-0 z-0">
-          <div className="absolute inset-0 bg-gradient-to-r from-black via-black/80 to-transparent z-10" />
-          <img src={heroBg} alt="Abstract 3D Background" className="w-full h-full object-cover opacity-60" />
-        </div>
+      <section className="relative min-h-[90vh] flex items-center pt-20 overflow-hidden">
+        {/* Background Gradient - No Photos */}
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,#1a1a1a_0%,#000000_100%)] z-0" />
+        
+        {/* Animated Circle Behind Character */}
+        <div className="absolute right-0 md:right-[10%] top-[20%] w-[500px] h-[500px] bg-primary/20 rounded-full blur-[100px] animate-pulse" />
 
         <div className="container mx-auto px-6 relative z-20 grid md:grid-cols-2 gap-12 items-center">
           <motion.div
@@ -52,28 +66,51 @@ export default function Home() {
             </div>
           </motion.div>
 
-          {/* Floating Mascot */}
-          <motion.div style={{ y: y1 }} className="relative hidden md:block">
+          {/* Flying Mascot - Dynamic Movement */}
+          <motion.div 
+            style={{ y: y1 }} 
+            className="relative hidden md:block"
+            animate={{ 
+              x: mousePosition.x * -1, 
+              y: mousePosition.y * -1 
+            }}
+            transition={{ type: "spring", stiffness: 50, damping: 20 }}
+          >
             <motion.img 
-              src={mascotMakhana} 
-              alt="Makhana Mascot" 
-              className="w-full max-w-[600px] drop-shadow-[0_20px_50px_rgba(0,0,0,0.5)]"
-              animate={{ y: [0, -20, 0], rotate: [0, 5, 0] }}
-              transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+              src={mascotFlying} 
+              alt="Flying Makhana Mascot" 
+              className="w-full max-w-[700px] drop-shadow-[0_30px_60px_rgba(255,87,34,0.3)] z-10 relative"
+              initial={{ y: 100, opacity: 0, rotate: -10 }}
+              animate={{ 
+                y: [0, -30, 0], 
+                rotate: [0, 5, -5, 0],
+                opacity: 1 
+              }}
+              transition={{ 
+                y: { duration: 4, repeat: Infinity, ease: "easeInOut" },
+                rotate: { duration: 6, repeat: Infinity, ease: "easeInOut" },
+                opacity: { duration: 0.8 }
+              }}
             />
+             
+             {/* Secondary Mascot Peeking */}
              <motion.img 
               src={mascotPopcorn} 
               alt="Popcorn Mascot" 
-              className="absolute -bottom-20 -left-20 w-64 drop-shadow-2xl blur-[1px]"
-              animate={{ y: [0, 30, 0], rotate: [0, -10, 0] }}
-              transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+              className="absolute -bottom-10 -left-10 w-48 drop-shadow-2xl blur-[2px] opacity-60"
+              animate={{ 
+                y: [0, 40, 0], 
+                rotate: [0, -10, 0],
+                x: mousePosition.x * -0.5
+              }}
+              transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 1 }}
             />
           </motion.div>
         </div>
       </section>
 
       {/* FEATURED PRODUCTS */}
-      <section className="py-32 bg-background relative">
+      <section className="py-32 bg-background relative z-10">
         <div className="container mx-auto px-6">
           <div className="flex justify-between items-end mb-20">
             <div>
