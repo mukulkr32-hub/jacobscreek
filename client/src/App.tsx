@@ -4,30 +4,36 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { CartProvider } from "@/lib/cart-context";
-import { ThemeProvider } from "@/lib/theme-context";
+import { Layout } from "@/components/Layout";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/Home";
+import Shop from "@/pages/Shop";
+import Cart from "@/pages/Cart";
+import ProductDetail from "@/pages/ProductDetail";
 
 function Router() {
   return (
-    <Switch>
-      <Route path="/" component={Home} />
-      <Route component={NotFound} />
-    </Switch>
+    <Layout>
+      <Switch>
+        <Route path="/" component={Home} />
+        <Route path="/shop" component={Shop} />
+        <Route path="/cart" component={Cart} />
+        <Route path="/product/:id" component={ProductDetail} />
+        <Route component={NotFound} />
+      </Switch>
+    </Layout>
   );
 }
 
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider>
-        <CartProvider>
-          <TooltipProvider>
-            <Toaster position="bottom-right" />
-            <Router />
-          </TooltipProvider>
-        </CartProvider>
-      </ThemeProvider>
+      <CartProvider>
+        <TooltipProvider>
+          <Toaster position="bottom-right" theme="dark" />
+          <Router />
+        </TooltipProvider>
+      </CartProvider>
     </QueryClientProvider>
   );
 }

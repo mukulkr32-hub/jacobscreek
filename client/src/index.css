@@ -4,7 +4,7 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: 'Libre Franklin', sans-serif;
+  --font-sans: 'Montserrat', sans-serif;
   --font-serif: 'Playfair Display', serif;
 
   --color-background: hsl(var(--background));
@@ -38,117 +38,41 @@
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
-  
-  --animate-marquee: marquee 25s linear infinite;
-  --animate-marquee2: marquee2 25s linear infinite;
-  
-  @keyframes marquee {
-    0% { transform: translateX(0%); }
-    100% { transform: translateX(-100%); }
-  }
-  @keyframes marquee2 {
-    0% { transform: translateX(100%); }
-    100% { transform: translateX(0%); }
-  }
 }
 
-/* USER PROVIDED THEME MAPPING */
+/* BOLD LUXURY DARK THEME */
 :root {
-  /* --bg: #fbf7f2 */
-  --background: 33 30% 96.7%; 
-  
-  /* --accent: #7a5a3b (Deep Brown) - Used as main text color */
-  --foreground: 30 35% 35.5%; 
+  --background: 0 0% 5%; /* #0d0d0d */
+  --foreground: 0 0% 98%;
 
-  /* --card: #fff */
-  --card: 0 0% 100%;
-  --card-foreground: 30 35% 35.5%;
+  --card: 0 0% 8%;
+  --card-foreground: 0 0% 98%;
 
-  --popover: 0 0% 100%;
-  --popover-foreground: 30 35% 35.5%;
+  --popover: 0 0% 8%;
+  --popover-foreground: 0 0% 98%;
 
-  /* --green: #6a8f68 (Sage Green) - Used for buttons (Primary) */
-  --primary: 116 18% 48.4%; 
+  /* Vibrant Orange Accent */
+  --primary: 16 100% 60%; /* #FF5722 */
   --primary-foreground: 0 0% 100%;
 
-  /* Secondary/Muted backgrounds */
-  --secondary: 33 30% 94%; /* Slightly darker than bg */
-  --secondary-foreground: 30 35% 35.5%;
+  /* Deep Graphite */
+  --secondary: 0 0% 15%;
+  --secondary-foreground: 0 0% 98%;
 
-  /* --muted: #8b7f74 */
-  --muted: 30 10% 90%; /* Light background for muted elements */
-  --muted-foreground: 28 9% 50%; /* The actual muted text color #8b7f74 */
+  --muted: 0 0% 15%;
+  --muted-foreground: 0 0% 60%;
 
-  /* Accent - The Deep Brown again, or maybe a variation */
-  --accent: 30 35% 35.5%;
-  --accent-foreground: 0 0% 100%;
+  --accent: 45 100% 50%; /* Gold */
+  --accent-foreground: 0 0% 10%;
 
-  --destructive: 0 84% 60%;
+  --destructive: 0 62% 30%;
   --destructive-foreground: 0 0% 98%;
 
-  --border: 30 10% 85%;
-  --input: 30 10% 85%;
-  --ring: 116 18% 48.4%;
-
-  --radius: 0.75rem; /* 12px as requested */
-}
-
-/* BOLD & FUN THEME OVERRIDES */
-.theme-fun {
-  /* --bg: #fff7f0 */
-  --background: 30 100% 97%; 
-
-  /* --ink: #263238 (Dark Blue-Grey) */
-  --foreground: 200 19% 18%; 
-
-  /* --card: #ffffff */
-  --card: 0 0% 100%;
-  --card-foreground: 200 19% 18%;
-
-  --popover: 0 0% 100%;
-  --popover-foreground: 200 19% 18%;
-
-  /* --accent: #ff6b35 (Bright Orange) */
-  --primary: 16 100% 60%; 
-  --primary-foreground: 0 0% 100%;
-
-  /* --accent-2: #ffd166 (Sunny Yellow) - mapped to Secondary */
-  --secondary: 42 100% 70%;
-  --secondary-foreground: 30 80% 20%;
-
-  /* --muted: #6b6b6b */
-  --muted: 0 0% 96%;
-  --muted-foreground: 0 0% 42%;
-
-  --accent: 42 100% 70%;
-  --accent-foreground: 30 80% 20%;
-
-  --border: 16 100% 60%; /* Orange borders for fun */
-  --input: 16 20% 90%;
+  --border: 0 0% 15%;
+  --input: 0 0% 15%;
   --ring: 16 100% 60%;
 
-  --radius: 1rem; /* More rounded corners for fun theme */
-}
-
-.theme-fun h1, .theme-fun h2, .theme-fun h3, .theme-fun h4 {
-   font-family: 'Montserrat', sans-serif;
-   font-weight: 800;
-   letter-spacing: -0.02em;
-}
-.theme-fun body {
-   font-family: 'Rubik', sans-serif;
-}
-/* Overriding the background texture for fun theme */
-.theme-fun body {
-  background-image: radial-gradient(#ff6b35 1px, transparent 1px);
-  background-size: 20px 20px;
-  background-color: #fff7f0;
-}
-
-.dark {
-  --background: 30 10% 10%;
-  --foreground: 33 30% 96%;
-  /* ... keep dark mode logic same ... */
+  --radius: 1.5rem;
 }
 
 @layer base {
@@ -157,24 +81,33 @@
   }
   body {
     @apply font-sans antialiased bg-background text-foreground;
-    /* Add a subtle noise texture for that premium paper feel */
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E");
+    background-image: 
+      linear-gradient(to bottom, rgba(0,0,0,0.8), rgba(0,0,0,0.8)),
+      radial-gradient(circle at 50% 0%, #2a2a2a 0%, #0d0d0d 60%);
   }
   h1, h2, h3, h4, h5, h6 {
-    @apply font-serif tracking-tight;
-  }
-  
-  .container {
-    max-width: 1100px;
+    @apply font-serif font-bold tracking-tight;
   }
 }
 
-/* Custom Utilities for Elegance */
 @layer utilities {
-  .text-balance {
-    text-wrap: balance;
+  .text-stroke {
+    -webkit-text-stroke: 1px rgba(255,255,255,0.2);
+    color: transparent;
   }
-  .mask-image-b-fade {
-    mask-image: linear-gradient(to bottom, black 80%, transparent 100%);
+  .text-stroke-hover:hover {
+    -webkit-text-stroke: 0px;
+    color: hsl(var(--primary));
+  }
+  
+  /* 3D Card Effect */
+  .perspective-1000 {
+    perspective: 1000px;
+  }
+  .transform-style-3d {
+    transform-style: preserve-3d;
+  }
+  .backface-hidden {
+    backface-visibility: hidden;
   }
 }

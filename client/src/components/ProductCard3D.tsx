@@ -1,0 +1,59 @@
+import { motion } from "framer-motion";
+import { useCart } from "@/lib/cart-context";
+import { Product } from "@/lib/products";
+import { Plus, ShoppingBag } from "lucide-react";
+import { Link } from "wouter";
+
+export function ProductCard3D({ product }: { product: Product }) {
+  const { addToCart } = useCart();
+
+  return (
+    <div className="group relative h-[420px] w-full perspective-1000">
+      <div className="relative h-full w-full transition-all duration-500 transform-style-3d group-hover:rotate-y-12">
+        {/* Card Base */}
+        <div className="absolute inset-0 bg-card rounded-[2rem] border border-white/5 overflow-hidden shadow-2xl">
+          {/* Background Gradient Blob */}
+          <div 
+            className="absolute -top-20 -right-20 w-64 h-64 rounded-full opacity-20 blur-3xl transition-transform duration-700 group-hover:scale-150"
+            style={{ backgroundColor: product.color }}
+          />
+          
+          {/* Image Container */}
+          <div className="h-[60%] w-full p-8 flex items-center justify-center relative z-10">
+            <motion.img 
+              src={product.image} 
+              alt={product.name}
+              className="w-full h-full object-contain drop-shadow-2xl"
+              whileHover={{ scale: 1.1, rotate: 5, y: -10 }}
+              transition={{ type: "spring", stiffness: 300 }}
+            />
+          </div>
+
+          {/* Content */}
+          <div className="h-[40%] p-6 flex flex-col justify-between relative z-20 bg-gradient-to-t from-black/80 to-transparent">
+            <div>
+              <div className="flex justify-between items-start mb-2">
+                 <span className="text-xs font-bold uppercase tracking-widest text-white/50">{product.category}</span>
+                 <span className="font-serif font-bold text-xl text-primary">₹{product.price}</span>
+              </div>
+              <Link href={`/product/${product.id}`}>
+                <a className="font-serif text-2xl font-bold text-white leading-none hover:text-primary transition-colors block mb-2">
+                  {product.name.split("—")[1] || product.name}
+                </a>
+              </Link>
+              <p className="text-sm text-muted-foreground line-clamp-2">{product.desc}</p>
+            </div>
+
+            <button 
+              onClick={() => addToCart({ id: product.id, name: product.name, price: product.price })}
+              className="w-full mt-4 bg-white text-black font-bold py-3 rounded-xl hover:bg-primary hover:text-white transition-all flex items-center justify-center gap-2 active:scale-95"
+            >
+              <ShoppingBag className="w-4 h-4" />
+              Add to Cart
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
