@@ -11,7 +11,7 @@ export function Navbar() {
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
+      setIsScrolled(window.scrollY > 20);
     };
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
@@ -19,47 +19,45 @@ export function Navbar() {
 
   return (
     <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+      className={`sticky top-0 left-0 right-0 z-50 transition-all duration-300 ${
         isScrolled
-          ? "bg-background/80 backdrop-blur-md shadow-sm py-4"
-          : "bg-transparent py-6"
+          ? "bg-background/95 backdrop-blur-sm shadow-sm py-2"
+          : "bg-transparent py-5"
       }`}
     >
-      <div className="container mx-auto px-4 md:px-6 flex items-center justify-between">
+      <div className="container mx-auto px-7 flex items-center justify-between">
         <Link href="/" className="flex flex-col items-start group cursor-pointer">
-          <span className="font-serif text-2xl md:text-3xl font-bold text-primary tracking-tight group-hover:opacity-80 transition-opacity">
+          <span className="font-serif text-[28px] font-semibold text-foreground leading-none">
             Maeri
           </span>
-          <span className="text-[10px] uppercase tracking-widest text-muted-foreground font-medium hidden sm:block">
+          <span className="text-[12px] text-muted-foreground mt-1 font-medium">
             Homemade • Natural • Premium
           </span>
         </Link>
 
         {/* Desktop Nav */}
         <div className="hidden md:flex items-center gap-8">
-          <a href="#products" className="text-sm font-medium hover:text-primary transition-colors">
+          <a href="#products" className="text-foreground font-semibold hover:text-primary transition-colors">
             Products
           </a>
-          <a href="#about" className="text-sm font-medium hover:text-primary transition-colors">
-            Our Story
+          <a href="#about" className="text-foreground font-semibold hover:text-primary transition-colors">
+            About
           </a>
-          <a href="#contact" className="text-sm font-medium hover:text-primary transition-colors">
+          <a href="#contact" className="text-foreground font-semibold hover:text-primary transition-colors">
             Contact
           </a>
-          <Button
-            variant="outline"
-            size="sm"
-            className="rounded-full border-primary/20 hover:bg-primary/5 text-primary gap-2 font-medium transition-all hover:shadow-md"
+          <button
+            className="bg-transparent border border-foreground text-foreground font-semibold px-3 py-2 rounded-lg text-sm hover:bg-foreground hover:text-white transition-all flex items-center gap-2"
             onClick={() => setCartCount(c => c + 1)}
           >
             <ShoppingCart className="w-4 h-4" />
             Cart ({cartCount})
-          </Button>
+          </button>
         </div>
 
         {/* Mobile Menu Button */}
         <button
-          className="md:hidden text-primary"
+          className="md:hidden text-foreground"
           onClick={() => setIsMobileMenuOpen(true)}
         >
           <Menu className="w-6 h-6" />
@@ -77,19 +75,19 @@ export function Navbar() {
             className="fixed inset-0 bg-background z-50 flex flex-col p-6 md:hidden"
           >
             <div className="flex justify-between items-center mb-8">
-              <span className="font-serif text-2xl font-bold text-primary">Maeri</span>
+              <span className="font-serif text-2xl font-bold text-foreground">Maeri</span>
               <button onClick={() => setIsMobileMenuOpen(false)}>
-                <X className="w-6 h-6 text-primary" />
+                <X className="w-6 h-6 text-foreground" />
               </button>
             </div>
-            <div className="flex flex-col gap-6 text-lg font-medium text-foreground/80">
+            <div className="flex flex-col gap-6 text-lg font-semibold text-foreground">
               <a href="#products" onClick={() => setIsMobileMenuOpen(false)}>Products</a>
-              <a href="#about" onClick={() => setIsMobileMenuOpen(false)}>Our Story</a>
+              <a href="#about" onClick={() => setIsMobileMenuOpen(false)}>About</a>
               <a href="#contact" onClick={() => setIsMobileMenuOpen(false)}>Contact</a>
             </div>
             <div className="mt-auto">
               <Button 
-                className="w-full rounded-full bg-primary text-primary-foreground hover:bg-primary/90 py-6 text-lg"
+                className="w-full rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 py-6 text-lg font-bold"
                 onClick={() => {
                   setCartCount(c => c + 1);
                   setIsMobileMenuOpen(false);

@@ -17,29 +17,31 @@ export function ProductCard({ title, price, description, image, delay = 0 }: Pro
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-50px" }}
       transition={{ duration: 0.5, delay }}
-      className="group"
+      className="bg-card rounded-xl p-4 shadow-[0_6px_20px_rgba(112,104,96,0.06)] flex gap-4 items-center group hover:shadow-lg transition-all duration-300"
     >
-      <div className="relative aspect-square overflow-hidden rounded-2xl bg-secondary mb-4">
+      {/* Image: 110x110px cover as per CSS */}
+      <div className="relative w-[110px] h-[110px] shrink-0 overflow-hidden rounded-lg bg-secondary">
         <img 
           src={image} 
           alt={title} 
           className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-105"
         />
-        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/5 transition-colors duration-300" />
-        <Button
-          size="icon"
-          className="absolute bottom-4 right-4 rounded-full bg-white text-foreground hover:bg-primary hover:text-white shadow-md opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300"
-        >
-          <Plus className="w-5 h-5" />
-        </Button>
       </div>
       
-      <div className="space-y-1">
-        <div className="flex justify-between items-start">
-          <h3 className="font-serif text-xl font-medium text-foreground">{title}</h3>
-          <span className="font-bold text-primary">{price}</span>
+      <div className="flex-1 min-w-0">
+        <div className="flex justify-between items-start mb-1">
+          <h3 className="font-serif text-base font-bold text-foreground truncate pr-2">{title}</h3>
+          <span className="font-bold text-foreground shrink-0">{price}</span>
         </div>
-        <p className="text-sm text-muted-foreground line-clamp-2">{description}</p>
+        <p className="text-[13px] text-muted-foreground leading-snug line-clamp-2 mb-3">
+          {description}
+        </p>
+        
+        <div className="flex justify-start">
+           <button className="bg-transparent border border-primary text-primary hover:bg-primary hover:text-primary-foreground text-xs font-bold py-2 px-3 rounded-lg transition-colors cursor-pointer">
+             Add to Cart
+           </button>
+        </div>
       </div>
     </motion.div>
   );
