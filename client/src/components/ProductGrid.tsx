@@ -1,31 +1,30 @@
 import { ProductCard } from "./ProductCard";
-import makhanaImg from "@assets/generated_images/roasted_makhana_in_a_ceramic_bowl.png";
-import sattuImg from "@assets/generated_images/sattu_puffs_in_an_artisan_bowl.png";
-import nutMixImg from "@assets/generated_images/premium_roasted_nut_mix_on_marble.png";
+import velvetImg from "@assets/generated_images/creamy_yogurt_coated_makhana.png";
+import onionImg from "@assets/generated_images/golden_onion_flavored_makhana.png";
+import emberImg from "@assets/generated_images/red_spicy_peri-peri_makhana.png";
 
-// Replacing static data with the user's provided data structure
-// Mapping their IDs and data to my existing image assets for better visuals
+// New Makhana Collection
 export const products = [
   { 
-    id: "p-makhana", 
-    name: "Maeri Roasted Makhana 100g", 
-    price: 120, 
-    desc: "Lightly roasted, crunchy, with a hint of ghee", 
-    image: makhanaImg 
+    id: "p-velvet", 
+    name: "Makhana — Velvet Yogurt", 
+    price: 52, 
+    desc: "Tangy yogurt and herb coating velveted onto premium foxnuts. A unique blend of sour creaminess.", 
+    image: velvetImg 
   },
   { 
-    id: "p-sattu", 
-    name: "Maeri Sattu Puff 50g", 
-    price: 60, 
-    desc: "Savory, healthy sattu puff snack", 
-    image: sattuImg 
+    id: "p-onion", 
+    name: "Makhana — Onion Gold", 
+    price: 50, 
+    desc: "Savory fried-onion flavor with a satisfying crunch. The perfect mid-day snack for onion lovers.", 
+    image: onionImg 
   },
   { 
-    id: "p-nuts", 
-    name: "Maeri Nut Mix 150g", 
-    price: 220, 
-    desc: "Almonds, peanuts & roasted seeds mix", 
-    image: nutMixImg 
+    id: "p-ember", 
+    name: "Makhana — Hot Ember (Peri-Peri)", 
+    price: 55, 
+    desc: "Crisp roasted makhana (foxnuts) dusted with spicy peri-peri seasoning. A fiery, crunchy delight.", 
+    image: emberImg 
   }
 ];
 
@@ -33,7 +32,7 @@ export function ProductGrid() {
   return (
     <section id="products" className="py-12 md:py-20">
       <div className="container mx-auto px-7">
-        <h2 className="font-serif text-[28px] text-foreground mb-6">Featured Snacks</h2>
+        <h2 className="font-serif text-[28px] text-foreground mb-6">Featured Flavours</h2>
         
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {products.map((product, index) => (
