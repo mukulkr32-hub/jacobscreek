@@ -2,6 +2,8 @@ import { ProductCard } from "./ProductCard";
 import velvetImg from "@assets/generated_images/creamy_yogurt_coated_makhana.png";
 import onionImg from "@assets/generated_images/golden_onion_flavored_makhana.png";
 import emberImg from "@assets/generated_images/red_spicy_peri-peri_makhana.png";
+import tomatoImg from "@assets/generated_images/spiced_tomato_rice_sheets.png";
+import saltImg from "@assets/generated_images/classic_salt_rice_sheets.png";
 
 // New Makhana Collection
 export const products = [
@@ -25,6 +27,20 @@ export const products = [
     price: 55, 
     desc: "Crisp roasted makhana (foxnuts) dusted with spicy peri-peri seasoning. A fiery, crunchy delight.", 
     image: emberImg 
+  },
+  { 
+    id: "p-tomato-sheet", 
+    name: "Rice Sheet — Spiced Tomato", 
+    price: 45, 
+    desc: "Tangy spanish tomato seasoning on fragile rice sheets. Bursting with zesty flavor.", 
+    image: tomatoImg 
+  },
+  { 
+    id: "p-salt-sheet", 
+    name: "Rice Sheet — Classic Salt", 
+    price: 40, 
+    desc: "Paper-thin rice crisps, lightly salted. Light as air and incredibly addictive.", 
+    image: saltImg 
   }
 ];
 
