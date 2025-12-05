@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Maeri — Snack Crunch (Bold & Fun)</title>
+
+  <!-- Google fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&family=Rubik:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#fff7f0;
+      --accent:#ff6b35;   /* bright orange */
+      --accent-2:#ffd166; /* sunny yellow */
+      --ink:#263238;
+      --card:#ffffff;
+      --muted:#6b6b6b;
+      --maxw:1100px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: "Rubik", "Montserrat", system-ui, Arial;
+      background:linear-gradient(180deg, #fff7f0 0%, #fffaf5 100%);
+      color:var(--ink);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.45;
+    }
+    .wrap{max-width:var(--maxw);margin:0 auto;padding:22px;}
+
+    /* Header */
+    header{display:flex;align-items:center;justify-content:space-between;padding:10px 0}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo-round{width:56px;height:56px;border-radius:14px;background:conic-gradient(from 180deg,#ffd166, #ff6b35);display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-family:"Montserrat",sans-serif;font-size:20px;box-shadow:0 8px 24px rgba(255,107,53,0.16)}
+    .brand h1{margin:0;font-size:20px;font-weight:800;letter-spacing:0.6px}
+    nav a{margin-left:12px;text-decoration:none;color:var(--ink);font-weight:600}
+    .cta{background:var(--accent);color:#fff;padding:10px 14px;border-radius:12px;font-weight:700;border:none;cursor:pointer;box-shadow:0 10px 30px rgba(255,107,53,0.12)}
+
+    /* Hero */
+    .hero{display:flex;gap:20px;align-items:center;margin:18px 0;padding:24px;border-radius:18px;background:linear-gradient(90deg, rgba(255,255,255,0.9), rgba(255,255,255,0.8));box-shadow:0 12px 50px rgba(255,107,53,0.05)}
+    .hero-left{flex:1}
+    .eyebadge{display:inline-block;background:var(--accent-2);padding:6px 10px;border-radius:999px;font-weight:700;color:#6a3d09;margin-bottom:12px;font-size:13px}
+    .hero h2{font-size:34px;margin:0 0 10px;font-weight:800;color:var(--accent)}
+    .hero p{margin:0 0 16px;color:var(--muted);max-width:520px}
+    .hero-actions{display:flex;gap:12px}
+    .btn-primary{background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;border:none;font-weight:800;cursor:pointer}
+    .btn-ghost{background:transparent;border:2px solid var(--ink);padding:10px 14px;border-radius:12px;font-weight:700;cursor:pointer}
+
+    .hero-right{width:420px;display:flex;gap:12px;flex-direction:column;align-items:flex-end}
+    .card-fun{width:100%;background:linear-gradient(180deg,#fff,#fffaf0);padding:12px;border-radius:14px;box-shadow:0 12px 30px rgba(40,20,10,0.04);display:flex;gap:10px;align-items:center}
+    .card-fun img{width:84px;height:84px;border-radius:12px;object-fit:cover;transform:translateY(-6px)}
+    .pill{background:var(--accent-2);padding:6px 10px;border-radius:999px;font-weight:700;color:#6a3d09;font-size:13px}
+    .sparkles{font-size:12px;color:var(--muted)}
+
+    /* Products grid */
+    .products{margin:22px 0}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .prod{background:linear-gradient(180deg,#fff,#fffef9);padding:14px;border-radius:14px;display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center;box-shadow:0 10px 30px rgba(255,120,60,0.06);border:1px solid rgba(255,107,53,0.03)}
+    .prod img{width:160px;height:140px;object-fit:cover;border-radius:12px;transform:translateY(-8px);box-shadow:0 14px 40px rgba(255,107,53,0.06)}
+    .prod h4{margin:0;font-size:16px;color:var(--ink)}
+    .price{font-weight:800;color:var(--accent);font-size:18px}
+    .add{background:var(--accent);color:#fff;padding:10px 12px;border-radius:12px;border:none;cursor:pointer;font-weight:800;margin-top:6px;box-shadow:0 14px 30px rgba(255,107,53,0.12)}
+    .badges{display:flex;gap:8px;margin-top:6px}
+
+    /* Feature strip */
+    .strip{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:14px;margin:22px 0;border-radius:12px;background:linear-gradient(90deg,#fff8f2,#fffdf8);box-shadow:0 8px 24px rgba(0,0,0,0.03)}
+    .strip .item{display:flex;gap:10px;align-items:center}
+    .bubble{width:48px;height:48px;border-radius:12px;background:var(--accent-2);display:flex;align-items:center;justify-content:center;font-weight:800;color:#6a3d09}
+
+    /* Footer lively */
+    footer{margin-top:30px;padding:24px;border-radius:12px;background:linear-gradient(180deg,#fff,#fffaf5);display:flex;justify-content:space-between;align-items:center}
+    footer .muted{color:var(--muted)}
+
+    /* playful decorative shapes */
+    .shape-blob{position:absolute;right:-60px;top:80px;z-index:0;opacity:0.7;filter:blur(8px)}
+    .shape-dots{position:absolute;left:10px;bottom:40px;opacity:0.9}
+
+    /* responsive */
+    @media (max-width:980px){
+      .grid{grid-template-columns:repeat(2,1fr)}
+      .hero{flex-direction:column;align-items:flex-start}
+      .hero-right{width:100%;align-items:stretch}
+    }
+    @media (max-width:650px){
+      .wrap{padding:12px}
+      header{flex-direction:column;align-items:flex-start;gap:10px}
+      .grid{grid-template-columns:1fr}
+      .hero h2{font-size:26px}
+      .hero-right{order:2}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap" style="position:relative;overflow:hidden;">
+    <!-- decorative -->
+    <svg class="shape-blob" width="360" height="360" viewBox="0 0 360 360" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M104.6 17.3C142.7 -2.6 206.7 -2 243 21.6C279.3 45.2 303 96.5 300.9 141.3C298.8 186 281.1 224.3 250.2 253.1C219.3 281.9 176.1 301.1 132.1 299.8C88.1 298.6 44.1 276.8 22 242.9C-0.1 209 2.4 163 22.7 128.4C43 93.8 66.4 37.2 104.6 17.3Z" fill="#ffd166"/>
+    </svg>
+
+    <header>
+      <div class="brand">
+        <div class="logo-round">M</div>
+        <div>
+          <h1>Maeri</h1>
+          <div style="font-size:12px;color:var(--muted);font-weight:600">Snack Crunch • Homemade</div>
+        </div>
+      </div>
+      <nav>
+        <a href="#products">Products</a>
+        <a href="#about">About</a>
+        <button class="cta" onclick="scrollToProducts()">Shop</button>
+      </nav>
+    </header>
+
+    <section class="hero" aria-label="hero section">
+      <div class="hero-left">
+        <span class="eyebadge">NEW • Crunchy Flavours</span>
+        <h2>Snack happy — loud flavours, tiny batches.</h2>
+        <p>Bright, tasty and made for sharing. Maeri's small-batch snacks pack big crunch and bold Indian flavours — perfect for gifting or binge-snacking.</p>
+
+        <div class="hero-actions">
+          <button class="btn-primary" onclick="scrollToProducts()">Shop Snacks</button>
+          <button class="btn-ghost" onclick="openSubscribe()">Subscribe & Save</button>
+        </div>
+
+        <div style="margin-top:14px;color:var(--muted);font-size:14px">
+          <strong style="color:var(--accent)">Free shipping</strong> on orders above ₹499 • 7-day easy returns
+        </div>
+      </div>
+
+      <div class="hero-right">
+        <div class="card-fun">
+          <img src="https://images.unsplash.com/photo-1630161020278-1f9a3b6b5a0b?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=1e6b0d2f5f3a6e2b7b0a2f1c2f5d4c8a" alt="munch">
+          <div style="flex:1;text-align:left">
+            <div style="font-weight:800">Crunch Party Pack</div>
+            <div class="sparkles">3 flavours • 12 packs</div>
+            <div style="margin-top:6px;font-weight:800;color:var(--accent)">₹599</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+            <div class="pill">Best Seller</div>
+            <button class="add" onclick="addBundle()">Add</button>
+          </div>
+        </div>
+
+        <div class="card-fun" style="justify-content:space-between">
+          <div>
+            <div style="font-weight:800">Quick Picks</div>
+            <div class="sparkles">Ready in 24 hrs</div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <img src="https://images.unsplash.com/photo-1604908177522-76fa3b0f1e0b?q=80&w=400&auto=format&fit=crop&ixlib=rb-4.0.3&s=1f4f1b2e7a3f8b2a7ae5c5b4d8b9f9b2" width="64" height="64" style="border-radius:10px;object-fit:cover">
+            <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=400&auto=format&fit=crop&ixlib=rb-4.0.3&s=3e5b7a9d4a8b1c2d3e4f5a6b7c8d9e0f" width="64" height="64" style="border-radius:10px;object-fit:cover">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="products" class="products">
+      <h3 style="margin:6px 0 12px;font-weight:800;color:var(--accent)">Featured Crunches</h3>
+      <div class="grid" id="grid">
+        <!-- cards rendered by JS -->
+      </div>
+    </section>
+
+    <section class="strip">
+      <div class="item"><div class="bubble">01</div><div><strong>Freshly Roasted</strong><div class="muted" style="color:var(--muted)">Small batches daily</div></div></div>
+      <div class="item"><div class="bubble">02</div><div><strong>Natural Spices</strong><div class="muted" style="color:var(--muted)">No artificial colors</div></div></div>
+      <div class="item"><div class="bubble">03</div><div><strong>Secure Packing</strong><div class="muted" style="color:var(--muted)">FSSAI-ready</div></div></div>
+    </section>
+
+    <section id="about" style="margin-top:18px">
+      <h3 style="color:var(--ink);margin:0 0 8px;font-weight:800">Why Maeri?</h3>
+      <p style="color:var(--muted);max-width:820px;margin:0 0 12px">We blend bold Indian flavours with modern crunch — no preservatives, no compromise. Every pack is made in small batches and packed hygienically. Try now or gift someone a crunchy surprise.</p>
+    </section>
+
+    <footer>
+      <div>
+        <div style="font-weight:800">Maeri</div>
+        <div class="muted">Handmade snacks • Fast shipping</div>
+      </div>
+      <div class="muted">© Maeri • Made with love in India</div>
+    </footer>
+  </div>
+
+  <script>
+    // Sample product data for Bold & Fun theme
+    const products = [
+      { id: 'b1', name: 'Masala Makhana Crunch (100g)', price: 140, img: 'https://images.unsplash.com/photo-1604908177522-76fa3b0f1e0b?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=1f4f1b2e7a3f8b2a7ae5c5b4d8b9f9b2', tags:['spicy','best'] },
+      { id: 'b2', name: 'Tangy Chaat Popcorn (60g)', price: 89, img: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=3e5b7a9d4a8b1c2d3e4f5a6b7c8d9e0f', tags:['tangy'] },
+      { id: 'b3', name: 'Sattu Energy Bites (50g)', price: 69, img: 'https://images.unsplash.com/photo-1584308970216-64aa1d0f3a8a?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=683c4ad9c2dd9b7f7d2b1f5b8a5a7b8d', tags:['healthy'] },
+      { id: 'b4', name: 'Garlic Butter Makhana (100g)', price: 150, img: 'https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=4a7c3b2c1b2f3d4e5f6a7b8c9d0e1f2a', tags:['buttery'] },
+      { id: 'b5', name: 'Spicy Peanut Bombs (120g)', price: 179, img: 'https://images.unsplash.com/photo-1556742043-8b1f1f1a6b5f?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=6b7a8c9d0e1f2a3b4c5d6e7f8a9b0c1d', tags:['nuts','spicy'] },
+      { id: 'b6', name: 'Sweet Cinnamon Puff (60g)', price: 79, img: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=8b7a6c5d4e3f2a1b0c9d8e7f6a5b4c3d', tags:['sweet'] }
+    ];
+
+    const grid = document.getElementById('grid');
+
+    function render(){
+      grid.innerHTML = '';
+      products.forEach(p=>{
+        const el = document.createElement('div');
+        el.className = 'prod';
+        el.innerHTML = `
+          <img src="${p.img}" alt="${p.name}">
+          <h4>${p.name}</h4>
+          <div class="badges">${p.tags.map(t=>`<span style="background:var(--accent-2);padding:6px 8px;border-radius:8px;font-weight:700;color:#6a3d09;font-size:12px;margin-right:6px">${t}</span>`).join('')}</div>
+          <div class="price">₹${p.price}</div>
+          <button class="add" onclick="addToCart('${p.id}')">Add</button>
+        `;
+        grid.appendChild(el);
+      });
+    }
+
+    function addToCart(id){
+      const p = products.find(x=>x.id===id);
+      if(!p) return alert('Product missing');
+      // playful feedback
+      const node = document.createElement('div');
+      node.textContent = `${p.name} added to cart`;
+      Object.assign(node.style,{position:'fixed',right:'20px',bottom:'20px',background:'#ff6b35',color:'#fff',padding:'10px 14px',borderRadius:'12px',boxShadow:'0 12px 30px rgba(255,107,53,0.12)',fontWeight:800});
+      document.body.appendChild(node);
+      setTimeout(()=> node.remove(),1400);
+    }
+
+    function scrollToProducts(){ document.getElementById('products').scrollIntoView({behavior:'smooth',block:'start'}); }
+    function openSubscribe(){ alert('Subscribe coming soon — get 10% off on your first order!'); }
+    function addBundle(){ alert('Bundle added to cart'); }
+
+    render();
+  </script>
+</body>
+</html>

@@ -81,6 +81,58 @@
   --radius: 0.75rem; /* 12px as requested */
 }
 
+/* BOLD & FUN THEME OVERRIDES */
+.theme-fun {
+  /* --bg: #fff7f0 */
+  --background: 30 100% 97%; 
+
+  /* --ink: #263238 (Dark Blue-Grey) */
+  --foreground: 200 19% 18%; 
+
+  /* --card: #ffffff */
+  --card: 0 0% 100%;
+  --card-foreground: 200 19% 18%;
+
+  --popover: 0 0% 100%;
+  --popover-foreground: 200 19% 18%;
+
+  /* --accent: #ff6b35 (Bright Orange) */
+  --primary: 16 100% 60%; 
+  --primary-foreground: 0 0% 100%;
+
+  /* --accent-2: #ffd166 (Sunny Yellow) - mapped to Secondary */
+  --secondary: 42 100% 70%;
+  --secondary-foreground: 30 80% 20%;
+
+  /* --muted: #6b6b6b */
+  --muted: 0 0% 96%;
+  --muted-foreground: 0 0% 42%;
+
+  --accent: 42 100% 70%;
+  --accent-foreground: 30 80% 20%;
+
+  --border: 16 100% 60%; /* Orange borders for fun */
+  --input: 16 20% 90%;
+  --ring: 16 100% 60%;
+
+  --radius: 1rem; /* More rounded corners for fun theme */
+}
+
+.theme-fun h1, .theme-fun h2, .theme-fun h3, .theme-fun h4 {
+   font-family: 'Montserrat', sans-serif;
+   font-weight: 800;
+   letter-spacing: -0.02em;
+}
+.theme-fun body {
+   font-family: 'Rubik', sans-serif;
+}
+/* Overriding the background texture for fun theme */
+.theme-fun body {
+  background-image: radial-gradient(#ff6b35 1px, transparent 1px);
+  background-size: 20px 20px;
+  background-color: #fff7f0;
+}
+
 .dark {
   --background: 30 10% 10%;
   --foreground: 33 30% 96%;
