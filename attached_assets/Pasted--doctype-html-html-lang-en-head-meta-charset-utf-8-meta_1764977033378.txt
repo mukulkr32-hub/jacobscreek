@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Maeri — Homemade Premium Snacks</title>
+
+  <!-- Google fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@300;400;600;700&family=Playfair+Display:wght@400;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="logo">Maeri</div>
+        <div class="tag">Homemade • Natural • Premium</div>
+      </div>
+      <nav class="nav">
+        <a href="#products">Products</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+        <button id="cartBtn" class="cart-btn">Cart (0)</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="hero-text">
+          <h1>Delicately roasted. Naturally wholesome.</h1>
+          <p>Maeri brings you homemade snacks crafted with love — roasted makhana, sattu puffs and artisan nut mixes. Clean ingredients, honest flavour.</p>
+          <a class="btn" href="#products">Shop Now</a>
+        </div>
+        <div class="hero-image">
+          <img src="https://images.unsplash.com/photo-1604908177522-76fa3b0f1e0b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=1f4f1b2e7a3f8b2a7ae5c5b4d8b9f9b2" alt="Homemade snacks bowl">
+        </div>
+      </div>
+    </section>
+
+    <section id="products" class="products container">
+      <h2 class="section-title">Featured Snacks</h2>
+      <div id="productsGrid" class="grid"></div>
+    </section>
+
+    <section id="about" class="about container">
+      <div class="about-card">
+        <h3>Our Story</h3>
+        <p>Maeri started in a small kitchen with simple ingredients and a focus on flavour and nutrition. We roast, not fry — and keep every batch small to ensure freshness.</p>
+        <ul>
+          <li>Small-batch home roasted</li>
+          <li>Natural ingredients, no preservatives</li>
+          <li>FSSAI compliant & hygienic packing</li>
+        </ul>
+      </div>
+      <div class="about-image">
+        <img src="https://images.unsplash.com/photo-1604908177522-76fa3b0f1e0b?q=80&w=1000&auto=format&fit=crop&ixlib=rb-4.0.3&s=1f4f1b2e7a3f8b2a7ae5c5b4d8b9f9b2" alt="Our kitchen">
+      </div>
+    </section>
+
+    <section id="contact" class="contact container">
+      <h4>Contact & Orders</h4>
+      <p>Email: hello@maeri.example • Phone: +91-XXXXXXXXXX</p>
+      <p class="muted">FSSAI: Apply your number here once approved.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div>© Maeri • Homemade Snacks</div>
+      <div class="muted">Handcrafted in India</div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
