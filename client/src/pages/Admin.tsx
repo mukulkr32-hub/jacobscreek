@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { 
   LayoutDashboard, 
@@ -23,28 +23,78 @@ import {
   Trash2,
   Edit2,
   X,
-  Save
+  Save,
+  RefreshCw
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { products as initialProducts, Product } from "@/lib/products";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 
-// Mock initial stats set to zero as requested
-const initialStats = {
-  revenue: 0,
-  orders: 0,
-  activeProducts: initialProducts.length,
-  growth: 0
-};
+interface Product {
+  id: string;
+  name: string;
+  price: number;
+  desc: string;
+  category: string;
+  image: string;
+  color: string;
+  sellingPoints?: string[] | null;
+  active?: boolean;
+}
+
+interface Order {
+  id: string;
+  customerName: string;
+  customerEmail: string;
+  customerPhone?: string;
+  shippingAddress: string;
+  items: any;
+  totalAmount: number;
+  status: string;
+  createdAt: string;
+}
+
+interface DashboardStats {
+  revenue: number;
+  orders: number;
+  customers: number;
+  products: number;
+}
 
 export default function Admin() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [activeTab, setActiveTab] = useState("dashboard");
-  const [products, setProducts] = useState<Product[]>(initialProducts);
-  const [stats, setStats] = useState(initialStats);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [stats, setStats] = useState<DashboardStats>({ revenue: 0, orders: 0, customers: 0, products: 0 });
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      fetchData();
+    }
+  }, [isAuthenticated]);
+
+  const fetchData = async () => {
+    setIsLoading(true);
+    try {
+      const [productsRes, ordersRes, statsRes] = await Promise.all([
+        fetch("/api/products"),
+        fetch("/api/orders"),
+        fetch("/api/dashboard/stats")
+      ]);
+      
+      if (productsRes.ok) setProducts(await productsRes.json());
+      if (ordersRes.ok) setOrders(await ordersRes.json());
+      if (statsRes.ok) setStats(await statsRes.json());
+    } catch (error) {
+      console.error("Failed to fetch data:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   if (!isAuthenticated) {
     return <LoginView onLogin={() => setIsAuthenticated(true)} />;
@@ -123,7 +173,7 @@ export default function Admin() {
         <div className="flex-1 overflow-y-auto p-8">
           {activeTab === "dashboard" && <DashboardView stats={stats} />}
           {activeTab === "products" && <ProductsView products={products} setProducts={setProducts} />}
-          {activeTab === "orders" && <OrdersView />}
+          {activeTab === "orders" && <OrdersView orders={orders} />}
         </div>
       </main>
     </div>
@@ -137,34 +187,35 @@ function LoginView({ onLogin }: { onLogin: () => void }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
     
-    // Mock login delay
-    setTimeout(() => {
-      setIsLoading(false);
-      
+    try {
       if (isLogin) {
-        // Hardcoded admin credentials check
-        if (email === "admin@maeri.in" && password === "AMP@2025AMP") {
+        const res = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password })
+        });
+        
+        const data = await res.json();
+        
+        if (res.ok && data.success) {
           onLogin();
-          toast.success("Welcome back, Admin!");
+          toast.success(data.user?.role === "admin" ? "Welcome back, Admin!" : "Welcome back!");
         } else {
-          // Allow generic user login too, but maybe different toast
-          if (email && password.length >= 6) {
-            onLogin();
-            toast.success("Welcome back!");
-          } else {
-            toast.error("Invalid credentials");
-          }
+          toast.error(data.error || "Invalid credentials");
         }
       } else {
-        // Mock signup
-        onLogin();
-        toast.success("Account created successfully!");
+        toast.error("Please contact admin to create an account");
       }
-    }, 1500);
+    } catch (error) {
+      console.error("Auth error:", error);
+      toast.error("Authentication failed. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -275,10 +326,8 @@ function LoginView({ onLogin }: { onLogin: () => void }) {
         </div>
         
         <div className="text-center mt-6 text-white/20 text-xs">
-          <Link href="/">
-            <a className="hover:text-white transition-colors flex items-center justify-center gap-2 cursor-pointer">
-              ← Back to Store
-            </a>
+          <Link href="/" className="hover:text-white transition-colors flex items-center justify-center gap-2 cursor-pointer">
+            ← Back to Store
           </Link>
         </div>
       </motion.div>
@@ -302,7 +351,7 @@ function SidebarItem({ icon, label, active = false, onClick }: any) {
   );
 }
 
-function DashboardView({ stats }: { stats: typeof initialStats }) {
+function DashboardView({ stats }: { stats: DashboardStats }) {
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="flex justify-between items-end">
@@ -318,10 +367,10 @@ function DashboardView({ stats }: { stats: typeof initialStats }) {
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <StatCard title="Total Revenue" value={`₹${stats.revenue}`} change={`${stats.growth}%`} icon={<DollarSign size={24} className="text-green-400" />} />
+        <StatCard title="Total Revenue" value={`₹${stats.revenue}`} change="0%" icon={<DollarSign size={24} className="text-green-400" />} />
         <StatCard title="Total Orders" value={stats.orders} change="0%" icon={<ShoppingBag size={24} className="text-blue-400" />} />
-        <StatCard title="Active Products" value={stats.activeProducts} change="0%" icon={<Package size={24} className="text-purple-400" />} />
-        <StatCard title="Growth" value={`${stats.growth}%`} change="0%" icon={<TrendingUp size={24} className="text-primary" />} />
+        <StatCard title="Active Products" value={stats.products} change="0%" icon={<Package size={24} className="text-purple-400" />} />
+        <StatCard title="Customers" value={stats.customers} change="0%" icon={<TrendingUp size={24} className="text-primary" />} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -363,15 +412,24 @@ function StatCard({ title, value, change, icon }: any) {
   );
 }
 
-function ProductsView({ products, setProducts }: { products: Product[], setProducts: any }) {
+function ProductsView({ products, setProducts }: { products: Product[], setProducts: (p: Product[]) => void }) {
   const [isEditing, setIsEditing] = useState<string | null>(null);
   const [editForm, setEditForm] = useState<Partial<Product>>({});
-  const [isAdding, setIsAdding] = useState(false);
+  const [isSeeding, setIsSeeding] = useState(false);
 
-  const handleDelete = (id: string) => {
+  const handleDelete = async (id: string) => {
     if (confirm("Are you sure you want to delete this product?")) {
-      setProducts(products.filter(p => p.id !== id));
-      toast.success("Product deleted");
+      try {
+        const res = await fetch(`/api/products/${id}`, { method: "DELETE" });
+        if (res.ok) {
+          setProducts(products.filter(p => p.id !== id));
+          toast.success("Product deleted");
+        } else {
+          toast.error("Failed to delete product");
+        }
+      } catch (error) {
+        toast.error("Failed to delete product");
+      }
     }
   };
 
@@ -380,39 +438,64 @@ function ProductsView({ products, setProducts }: { products: Product[], setProdu
     setEditForm(product);
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (isEditing && editForm) {
-      setProducts(products.map(p => p.id === isEditing ? { ...p, ...editForm } : p));
-      setIsEditing(null);
-      setEditForm({});
-      toast.success("Product updated");
+      try {
+        const res = await fetch(`/api/products/${isEditing}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(editForm)
+        });
+        if (res.ok) {
+          const updated = await res.json();
+          setProducts(products.map(p => p.id === isEditing ? updated : p));
+          setIsEditing(null);
+          setEditForm({});
+          toast.success("Product updated");
+        } else {
+          toast.error("Failed to update product");
+        }
+      } catch (error) {
+        toast.error("Failed to update product");
+      }
     }
   };
 
-  const handleAdd = () => {
-    const newProduct: Product = {
-      id: `p-new-${Date.now()}`,
-      name: "New Product",
-      price: 0,
-      category: "Makhana",
-      desc: "Description here",
-      image: "",
-      color: "#ffffff"
-    };
-    setProducts([newProduct, ...products]);
-    handleEdit(newProduct);
+  const handleSeedProducts = async () => {
+    setIsSeeding(true);
+    try {
+      const res = await fetch("/api/products/seed", { method: "POST" });
+      if (res.ok) {
+        const data = await res.json();
+        setProducts(data.products);
+        toast.success(`Added ${data.count} products!`);
+      } else {
+        toast.error("Failed to seed products");
+      }
+    } catch (error) {
+      toast.error("Failed to seed products");
+    } finally {
+      setIsSeeding(false);
+    }
   };
 
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="flex justify-between items-center">
         <h1 className="text-3xl font-bold">Products</h1>
-        <button 
-          onClick={handleAdd}
-          className="px-4 py-2 bg-primary text-black rounded-lg text-sm font-bold hover:bg-primary/90 transition-colors flex items-center gap-2"
-        >
-          <Plus size={16} /> Add Product
-        </button>
+        <div className="flex gap-3">
+          {products.length === 0 && (
+            <button 
+              onClick={handleSeedProducts}
+              disabled={isSeeding}
+              className="px-4 py-2 bg-white/10 text-white rounded-lg text-sm font-medium hover:bg-white/20 transition-colors flex items-center gap-2 disabled:opacity-50"
+              data-testid="button-seed-products"
+            >
+              {isSeeding ? <RefreshCw size={16} className="animate-spin" /> : <Plus size={16} />}
+              Seed Products
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="bg-[#111] border border-white/5 rounded-3xl overflow-hidden">
@@ -509,14 +592,63 @@ function ProductsView({ products, setProducts }: { products: Product[], setProdu
   );
 }
 
-function OrdersView() {
-  return (
-    <div className="flex flex-col items-center justify-center h-[60vh] text-center animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="w-24 h-24 bg-white/5 rounded-full flex items-center justify-center mb-6">
-        <ShoppingBag size={40} className="text-white/20" />
+function OrdersView({ orders }: { orders: Order[] }) {
+  if (orders.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center h-[60vh] text-center animate-in fade-in slide-in-from-bottom-4 duration-500">
+        <div className="w-24 h-24 bg-white/5 rounded-full flex items-center justify-center mb-6">
+          <ShoppingBag size={40} className="text-white/20" />
+        </div>
+        <h2 className="text-2xl font-bold mb-2">No Orders Yet</h2>
+        <p className="text-white/50 max-w-md">When you get your first order, it will show up here. Start marketing your store to get sales!</p>
       </div>
-      <h2 className="text-2xl font-bold mb-2">No Orders Yet</h2>
-      <p className="text-white/50 max-w-md">When you get your first order, it will show up here. Start marketing your store to get sales!</p>
+    );
+  }
+
+  return (
+    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+      <h1 className="text-3xl font-bold">Orders</h1>
+      <div className="bg-[#111] border border-white/5 rounded-3xl overflow-hidden">
+        <table className="w-full text-left text-sm">
+          <thead className="bg-white/5 text-white/60">
+            <tr>
+              <th className="p-4 font-medium">Order ID</th>
+              <th className="p-4 font-medium">Customer</th>
+              <th className="p-4 font-medium">Total</th>
+              <th className="p-4 font-medium">Status</th>
+              <th className="p-4 font-medium">Date</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-white/5">
+            {orders.map((order) => (
+              <tr key={order.id} className="hover:bg-white/5 transition-colors" data-testid={`row-order-${order.id}`}>
+                <td className="p-4 font-mono text-xs text-white/60">{order.id.slice(0, 8)}...</td>
+                <td className="p-4">
+                  <div>
+                    <p className="font-bold">{order.customerName}</p>
+                    <p className="text-white/50 text-xs">{order.customerEmail}</p>
+                  </div>
+                </td>
+                <td className="p-4 font-mono">₹{order.totalAmount}</td>
+                <td className="p-4">
+                  <span className={`px-2 py-1 rounded text-xs border ${
+                    order.status === "pending" ? "bg-yellow-500/20 text-yellow-400 border-yellow-500/20" :
+                    order.status === "processing" ? "bg-blue-500/20 text-blue-400 border-blue-500/20" :
+                    order.status === "shipped" ? "bg-purple-500/20 text-purple-400 border-purple-500/20" :
+                    order.status === "delivered" ? "bg-green-500/20 text-green-400 border-green-500/20" :
+                    "bg-white/10 text-white/60 border-white/10"
+                  }`}>
+                    {order.status}
+                  </span>
+                </td>
+                <td className="p-4 text-white/60 text-sm">
+                  {new Date(order.createdAt).toLocaleDateString()}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
