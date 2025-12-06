@@ -71,6 +71,8 @@ export const orders = pgTable("orders", {
   items: jsonb("items").notNull(),
   totalAmount: integer("total_amount").notNull(),
   status: text("status").default("pending").notNull(),
+  razorpayOrderId: text("razorpay_order_id"),
+  razorpayPaymentId: text("razorpay_payment_id"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

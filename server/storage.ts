@@ -34,8 +34,10 @@ export interface IStorage {
   
   getOrders(): Promise<Order[]>;
   getOrder(id: string): Promise<Order | undefined>;
+  getOrderByRazorpayOrderId(razorpayOrderId: string): Promise<Order | undefined>;
   createOrder(order: InsertOrder): Promise<Order>;
   updateOrderStatus(id: string, status: string): Promise<Order | undefined>;
+  updateOrderPayment(id: string, razorpayPaymentId: string, status: string): Promise<Order | undefined>;
   
   getCustomers(): Promise<User[]>;
   getDashboardStats(): Promise<{ revenue: number; orders: number; customers: number; products: number }>;
@@ -127,6 +129,16 @@ export class DatabaseStorage implements IStorage {
 
   async updateOrderStatus(id: string, status: string): Promise<Order | undefined> {
     const [order] = await db.update(orders).set({ status }).where(eq(orders.id, id)).returning();
+    return order;
+  }
+
+  async getOrderByRazorpayOrderId(razorpayOrderId: string): Promise<Order | undefined> {
+    const [order] = await db.select().from(orders).where(eq(orders.razorpayOrderId, razorpayOrderId));
+    return order;
+  }
+
+  async updateOrderPayment(id: string, razorpayPaymentId: string, status: string): Promise<Order | undefined> {
+    const [order] = await db.update(orders).set({ razorpayPaymentId, status }).where(eq(orders.id, id)).returning();
     return order;
   }
 

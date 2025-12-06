@@ -5,7 +5,7 @@ import { generateOtp, sendOtpEmail, sendOrderConfirmation } from "./email";
 import { insertUserSchema, insertProductSchema, insertOrderSchema } from "@shared/schema";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
-import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
+import { getRazorpayClient, getRazorpayKeyId, verifyPaymentSignature } from "./razorpayClient";
 
 const ADMIN_EMAIL = "admin@maeri.in";
 const ADMIN_PASSWORD = "AMP@2025AMP";
@@ -356,17 +356,17 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/stripe/config", async (req, res) => {
+  app.get("/api/razorpay/config", async (req, res) => {
     try {
-      const publishableKey = await getStripePublishableKey();
-      res.json({ publishableKey });
+      const keyId = getRazorpayKeyId();
+      res.json({ keyId });
     } catch (error) {
-      console.error("Get Stripe config error:", error);
-      res.status(500).json({ error: "Failed to get Stripe config" });
+      console.error("Get Razorpay config error:", error);
+      res.status(500).json({ error: "Razorpay not configured. Please add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET." });
     }
   });
 
-  app.post("/api/checkout/create-session", async (req, res) => {
+  app.post("/api/checkout/create-order", async (req, res) => {
     try {
       const { items, customerEmail, customerName, customerPhone, shippingAddress } = req.body;
       
@@ -395,93 +395,94 @@ export async function registerRoutes(
         });
       }
 
-      const stripe = await getUncachableStripeClient();
+      const total = validatedItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
 
-      const lineItems = validatedItems.map((item) => ({
-        price_data: {
-          currency: 'inr',
-          product_data: {
-            name: item.name,
-            images: item.image ? [`https://${process.env.REPLIT_DOMAINS?.split(',')[0]}${item.image}`] : [],
-          },
-          unit_amount: Math.round(item.price * 100),
-        },
-        quantity: item.quantity,
-      }));
-
-      const baseUrl = `https://${process.env.REPLIT_DOMAINS?.split(',')[0]}`;
-      
-      const session = await stripe.checkout.sessions.create({
-        payment_method_types: ['card', 'link'],
-        payment_method_options: {
-          card: {
-            setup_future_usage: undefined,
-          },
-        },
-        line_items: lineItems,
-        mode: 'payment',
-        success_url: `${baseUrl}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${baseUrl}/cart`,
-        customer_email: customerEmail,
-        metadata: {
+      const razorpay = getRazorpayClient();
+      const razorpayOrder = await razorpay.orders.create({
+        amount: total * 100,
+        currency: "INR",
+        receipt: `order_${Date.now()}`,
+        notes: {
           customerName,
+          customerEmail,
           customerPhone: customerPhone || '',
           shippingAddress,
-          items: JSON.stringify(validatedItems.map((i) => ({ id: i.id, name: i.name, qty: i.quantity, price: i.price }))),
-        },
-        shipping_address_collection: {
-          allowed_countries: ['IN'],
         },
       });
 
-      res.json({ url: session.url, sessionId: session.id });
+      const order = await storage.createOrder({
+        customerName,
+        customerEmail,
+        customerPhone: customerPhone || '',
+        shippingAddress,
+        items: validatedItems.map((i) => ({ id: i.id, name: i.name, qty: i.quantity, price: i.price })),
+        totalAmount: total,
+        status: 'pending',
+        razorpayOrderId: razorpayOrder.id,
+      });
+
+      res.json({ 
+        orderId: razorpayOrder.id,
+        amount: razorpayOrder.amount,
+        currency: razorpayOrder.currency,
+        dbOrderId: order.id,
+      });
     } catch (error: any) {
-      console.error("Create checkout session error:", error);
-      res.status(500).json({ error: error.message || "Failed to create checkout session" });
+      console.error("Create checkout order error:", error);
+      res.status(500).json({ error: error.message || "Failed to create order" });
     }
   });
 
-  app.get("/api/checkout/session/:sessionId", async (req, res) => {
+  app.post("/api/checkout/verify-payment", async (req, res) => {
     try {
-      const { sessionId } = req.params;
-      const stripe = await getUncachableStripeClient();
+      const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
       
-      const session = await stripe.checkout.sessions.retrieve(sessionId);
-      
-      if (session.payment_status === 'paid' && session.metadata) {
-        const items = JSON.parse(session.metadata.items || '[]');
-        const total = items.reduce((sum: number, item: any) => sum + (item.price * item.qty), 0);
-        
-        const order = await storage.createOrder({
-          customerName: session.metadata.customerName || 'Guest',
-          customerEmail: session.customer_email || '',
-          customerPhone: session.metadata.customerPhone || '',
-          shippingAddress: session.metadata.shippingAddress || '',
-          items: items,
-          totalAmount: total,
-          status: 'confirmed',
-        });
-
-        await sendOrderConfirmation(order.customerEmail, order);
-        
-        res.json({ 
-          success: true, 
-          order,
-          session: {
-            id: session.id,
-            paymentStatus: session.payment_status,
-            customerEmail: session.customer_email,
-          }
-        });
-      } else {
-        res.json({ 
-          success: false, 
-          paymentStatus: session.payment_status,
-        });
+      if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+        return res.status(400).json({ error: "Payment verification details are required" });
       }
+
+      const isValid = verifyPaymentSignature(razorpay_order_id, razorpay_payment_id, razorpay_signature);
+      
+      if (!isValid) {
+        return res.status(400).json({ error: "Invalid payment signature" });
+      }
+
+      const order = await storage.getOrderByRazorpayOrderId(razorpay_order_id);
+      
+      if (!order) {
+        return res.status(404).json({ error: "Order not found" });
+      }
+
+      if (order.status === 'confirmed') {
+        return res.json({ success: true, order, message: "Payment already verified" });
+      }
+
+      const updatedOrder = await storage.updateOrderPayment(order.id, razorpay_payment_id, 'confirmed');
+      
+      if (updatedOrder) {
+        await sendOrderConfirmation(updatedOrder.customerEmail, updatedOrder);
+      }
+      
+      res.json({ success: true, order: updatedOrder });
     } catch (error: any) {
-      console.error("Get checkout session error:", error);
-      res.status(500).json({ error: error.message || "Failed to get checkout session" });
+      console.error("Verify payment error:", error);
+      res.status(500).json({ error: error.message || "Failed to verify payment" });
+    }
+  });
+
+  app.get("/api/checkout/order/:orderId", async (req, res) => {
+    try {
+      const { orderId } = req.params;
+      const order = await storage.getOrderByRazorpayOrderId(orderId);
+      
+      if (!order) {
+        return res.status(404).json({ error: "Order not found" });
+      }
+      
+      res.json({ order });
+    } catch (error: any) {
+      console.error("Get order error:", error);
+      res.status(500).json({ error: error.message || "Failed to get order" });
     }
   });
 

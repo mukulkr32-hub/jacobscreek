@@ -1,24 +1,53 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useCart } from "@/lib/cart-context";
 import { useUser } from "@/lib/user-context";
 import { products } from "@/lib/products";
-import { ArrowLeft, CreditCard, MapPin, User, Mail, Phone } from "lucide-react";
+import { ArrowLeft, CreditCard, MapPin, User, Mail, Phone, Loader2 } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 
+declare global {
+  interface Window {
+    Razorpay: any;
+  }
+}
+
 export default function Checkout() {
   const { cart, clearCart } = useCart();
   const { user } = useUser();
   const [, setLocation] = useLocation();
   const [isLoading, setIsLoading] = useState(false);
+  const [razorpayLoaded, setRazorpayLoaded] = useState(false);
+  const [razorpayKeyId, setRazorpayKeyId] = useState<string | null>(null);
   
   const [name, setName] = useState(user?.name || "");
   const [email, setEmail] = useState(user?.email || "");
   const [phone, setPhone] = useState(user?.phone || "");
   const [address, setAddress] = useState("");
+
+  useEffect(() => {
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.async = true;
+    script.onload = () => setRazorpayLoaded(true);
+    document.body.appendChild(script);
+
+    fetch("/api/razorpay/config")
+      .then(res => res.json())
+      .then(data => {
+        if (data.keyId) {
+          setRazorpayKeyId(data.keyId);
+        }
+      })
+      .catch(err => console.error("Failed to load Razorpay config:", err));
+
+    return () => {
+      document.body.removeChild(script);
+    };
+  }, []);
 
   const cartItems = Object.entries(cart).map(([id, qty]) => {
     const product = products.find(p => p.id === id);
@@ -46,9 +75,14 @@ export default function Checkout() {
       return;
     }
 
+    if (!razorpayLoaded || !razorpayKeyId) {
+      toast.error("Payment system is loading. Please try again.");
+      return;
+    }
+
     setIsLoading(true);
     try {
-      const response = await fetch("/api/checkout/create-session", {
+      const response = await fetch("/api/checkout/create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -68,14 +102,65 @@ export default function Checkout() {
 
       const data = await response.json();
 
-      if (data.url) {
-        window.location.href = data.url;
-      } else {
-        toast.error(data.error || "Failed to create checkout session");
+      if (data.error) {
+        toast.error(data.error);
+        setIsLoading(false);
+        return;
       }
+
+      const options = {
+        key: razorpayKeyId,
+        amount: data.amount,
+        currency: data.currency,
+        name: "Maeri",
+        description: "Premium Homemade Snacks",
+        order_id: data.orderId,
+        handler: async function (response: any) {
+          try {
+            const verifyRes = await fetch("/api/checkout/verify-payment", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+              }),
+            });
+
+            const verifyData = await verifyRes.json();
+
+            if (verifyData.success) {
+              clearCart();
+              setLocation(`/checkout/success?order_id=${response.razorpay_order_id}`);
+            } else {
+              toast.error(verifyData.error || "Payment verification failed");
+            }
+          } catch (err) {
+            toast.error("Payment verification failed. Please contact support.");
+          }
+        },
+        prefill: {
+          name: name,
+          email: email,
+          contact: phone,
+        },
+        notes: {
+          address: address,
+        },
+        theme: {
+          color: "#FF5722",
+        },
+        modal: {
+          ondismiss: function() {
+            setIsLoading(false);
+          }
+        }
+      };
+
+      const razorpay = new window.Razorpay(options);
+      razorpay.open();
     } catch (error) {
       toast.error("Something went wrong. Please try again.");
-    } finally {
       setIsLoading(false);
     }
   };
@@ -199,16 +284,25 @@ export default function Checkout() {
 
               <Button
                 onClick={handleCheckout}
-                disabled={isLoading || !name || !email || !address}
+                disabled={isLoading || !name || !email || !address || !razorpayLoaded}
                 className="w-full bg-primary text-black font-bold h-12 text-lg hover:bg-primary/90 disabled:opacity-50"
                 data-testid="button-pay-now"
               >
-                <CreditCard className="w-5 h-5 mr-2" />
-                {isLoading ? "Processing..." : `Pay ₹${total}`}
+                {isLoading ? (
+                  <>
+                    <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                    Processing...
+                  </>
+                ) : (
+                  <>
+                    <CreditCard className="w-5 h-5 mr-2" />
+                    Pay ₹{total}
+                  </>
+                )}
               </Button>
 
               <p className="text-white/40 text-xs text-center mt-4">
-                You'll be redirected to Stripe for secure payment
+                Pay securely with UPI, Cards, Netbanking & more
               </p>
             </div>
           </div>

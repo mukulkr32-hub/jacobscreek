@@ -1,40 +1,36 @@
 import { useEffect, useState } from "react";
-import { useLocation, Link } from "wouter";
+import { Link } from "wouter";
 import { CheckCircle, Package, ArrowRight, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useCart } from "@/lib/cart-context";
 
 export default function CheckoutSuccess() {
-  const [location] = useLocation();
-  const { clearCart } = useCart();
   const [orderDetails, setOrderDetails] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const searchParams = new URLSearchParams(window.location.search);
-    const sessionId = searchParams.get("session_id");
+    const orderId = searchParams.get("order_id");
 
-    if (sessionId) {
-      fetch(`/api/checkout/session/${sessionId}`)
+    if (orderId) {
+      fetch(`/api/checkout/order/${orderId}`)
         .then(res => res.json())
         .then(data => {
-          if (data.success) {
+          if (data.order) {
             setOrderDetails(data.order);
-            clearCart();
           } else {
-            setError("Payment not completed");
+            setError("Order not found");
           }
         })
         .catch(() => {
-          setError("Failed to verify payment");
+          setError("Failed to load order details");
         })
         .finally(() => {
           setIsLoading(false);
         });
     } else {
       setIsLoading(false);
-      setError("No session ID found");
+      setError("No order ID found");
     }
   }, []);
 
@@ -43,7 +39,7 @@ export default function CheckoutSuccess() {
       <div className="min-h-screen pt-20 pb-32 flex items-center justify-center">
         <div className="text-center">
           <Loader2 className="w-12 h-12 text-primary animate-spin mx-auto mb-4" />
-          <p className="text-white/60">Confirming your payment...</p>
+          <p className="text-white/60">Loading your order...</p>
         </div>
       </div>
     );
