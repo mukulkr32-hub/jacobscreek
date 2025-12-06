@@ -51,10 +51,8 @@ export function ProductCard3D({ product, index = 0 }: { product: Product, index?
                  <span className="text-xs font-bold uppercase tracking-widest text-white/50">{product.category}</span>
                  <span className="font-serif font-bold text-xl text-primary">₹{product.price}</span>
               </div>
-              <Link href={`/product/${product.id}`}>
-                <a className="font-serif text-2xl font-bold text-white leading-none hover:text-primary transition-colors block mb-2">
+              <Link href={`/product/${product.id}`} className="font-serif text-2xl font-bold text-white leading-none hover:text-primary transition-colors block mb-2 cursor-pointer">
                   {product.name.split("—")[1] || product.name}
-                </a>
               </Link>
               <p className="text-sm text-muted-foreground line-clamp-2 mb-3">{product.desc}</p>
               

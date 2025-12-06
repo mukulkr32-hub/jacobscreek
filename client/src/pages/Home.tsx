@@ -56,10 +56,8 @@ export default function Home() {
               The future of snacking is here. Premium roasted foxnuts, gourmet popcorn, and artisanal rice sheets. 
             </p>
             <div className="flex gap-6">
-              <Link href="/shop">
-                <a className="bg-primary text-white px-8 py-4 rounded-full font-bold text-lg hover:bg-white hover:text-black transition-all shadow-[0_0_40px_rgba(255,87,34,0.4)] hover:shadow-[0_0_60px_rgba(255,255,255,0.4)]">
+              <Link href="/shop" className="bg-primary text-white px-8 py-4 rounded-full font-bold text-lg hover:bg-white hover:text-black transition-all shadow-[0_0_40px_rgba(255,87,34,0.4)] hover:shadow-[0_0_60px_rgba(255,255,255,0.4)] flex items-center justify-center">
                   Shop Now
-                </a>
               </Link>
             </div>
           </motion.div>
@@ -112,10 +110,8 @@ export default function Home() {
                   </div>
                   <h2 className="text-5xl md:text-7xl font-black text-white uppercase">{category}</h2>
                 </div>
-                <Link href="/shop">
-                  <a className="hidden md:flex items-center gap-2 text-muted-foreground font-bold hover:text-primary transition-colors group">
+                <Link href="/shop" className="hidden md:flex items-center gap-2 text-muted-foreground font-bold hover:text-primary transition-colors group cursor-pointer">
                     View All <ChevronRight className="group-hover:translate-x-2 transition-transform w-5 h-5" />
-                  </a>
                 </Link>
               </div>
 
@@ -137,10 +133,8 @@ export default function Home() {
            <p className="text-2xl md:text-3xl font-bold text-black max-w-3xl mx-auto mb-12">
              Roasted to perfection. No trans fats. 100% Premium ingredients. Snacking evolved.
            </p>
-           <Link href="/shop">
-             <a className="inline-block bg-black text-white px-12 py-6 rounded-full font-black text-2xl hover:scale-105 transition-transform border-4 border-transparent hover:border-white">
+           <Link href="/shop" className="inline-block bg-black text-white px-12 py-6 rounded-full font-black text-2xl hover:scale-105 transition-transform border-4 border-transparent hover:border-white cursor-pointer">
                GET CRUNCHING
-             </a>
            </Link>
         </div>
       </section>

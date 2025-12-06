@@ -10,18 +10,27 @@ import Home from "@/pages/Home";
 import Shop from "@/pages/Shop";
 import Cart from "@/pages/Cart";
 import ProductDetail from "@/pages/ProductDetail";
+import Admin from "@/pages/Admin";
 
 function Router() {
   return (
-    <Layout>
-      <Switch>
-        <Route path="/" component={Home} />
-        <Route path="/shop" component={Shop} />
-        <Route path="/cart" component={Cart} />
-        <Route path="/product/:id" component={ProductDetail} />
-        <Route component={NotFound} />
-      </Switch>
-    </Layout>
+    <Switch>
+      {/* Admin Route - No Layout */}
+      <Route path="/admin" component={Admin} />
+      
+      {/* Public Routes - With Layout */}
+      <Route>
+        <Layout>
+          <Switch>
+            <Route path="/" component={Home} />
+            <Route path="/shop" component={Shop} />
+            <Route path="/cart" component={Cart} />
+            <Route path="/product/:id" component={ProductDetail} />
+            <Route component={NotFound} />
+          </Switch>
+        </Layout>
+      </Route>
+    </Switch>
   );
 }
 
