@@ -19,18 +19,32 @@ import {
   Mail,
   Phone,
   Eye,
-  EyeOff
+  EyeOff,
+  Trash2,
+  Edit2,
+  X,
+  Save
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { products } from "@/lib/products";
+import { products as initialProducts, Product } from "@/lib/products";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 
+// Mock initial stats set to zero as requested
+const initialStats = {
+  revenue: 0,
+  orders: 0,
+  activeProducts: initialProducts.length,
+  growth: 0
+};
+
 export default function Admin() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [activeTab, setActiveTab] = useState("dashboard");
+  const [products, setProducts] = useState<Product[]>(initialProducts);
+  const [stats, setStats] = useState(initialStats);
 
   if (!isAuthenticated) {
     return <LoginView onLogin={() => setIsAuthenticated(true)} />;
@@ -107,8 +121,8 @@ export default function Admin() {
 
         {/* Content Area */}
         <div className="flex-1 overflow-y-auto p-8">
-          {activeTab === "dashboard" && <DashboardView />}
-          {activeTab === "products" && <ProductsView />}
+          {activeTab === "dashboard" && <DashboardView stats={stats} />}
+          {activeTab === "products" && <ProductsView products={products} setProducts={setProducts} />}
           {activeTab === "orders" && <OrdersView />}
         </div>
       </main>
@@ -261,8 +275,10 @@ function LoginView({ onLogin }: { onLogin: () => void }) {
         </div>
         
         <div className="text-center mt-6 text-white/20 text-xs">
-          <Link href="/" className="hover:text-white transition-colors flex items-center justify-center gap-2 cursor-pointer">
-            ← Back to Store
+          <Link href="/">
+            <a className="hover:text-white transition-colors flex items-center justify-center gap-2 cursor-pointer">
+              ← Back to Store
+            </a>
           </Link>
         </div>
       </motion.div>
@@ -286,7 +302,7 @@ function SidebarItem({ icon, label, active = false, onClick }: any) {
   );
 }
 
-function DashboardView() {
+function DashboardView({ stats }: { stats: typeof initialStats }) {
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="flex justify-between items-end">
@@ -302,10 +318,10 @@ function DashboardView() {
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <StatCard title="Total Revenue" value="₹12,45,000" change="+12.5%" icon={<DollarSign size={24} className="text-green-400" />} />
-        <StatCard title="Total Orders" value="1,240" change="+8.2%" icon={<ShoppingBag size={24} className="text-blue-400" />} />
-        <StatCard title="Active Products" value="24" change="0%" icon={<Package size={24} className="text-purple-400" />} />
-        <StatCard title="Growth" value="+24.5%" change="+4.1%" icon={<TrendingUp size={24} className="text-primary" />} />
+        <StatCard title="Total Revenue" value={`₹${stats.revenue}`} change={`${stats.growth}%`} icon={<DollarSign size={24} className="text-green-400" />} />
+        <StatCard title="Total Orders" value={stats.orders} change="0%" icon={<ShoppingBag size={24} className="text-blue-400" />} />
+        <StatCard title="Active Products" value={stats.activeProducts} change="0%" icon={<Package size={24} className="text-purple-400" />} />
+        <StatCard title="Growth" value={`${stats.growth}%`} change="0%" icon={<TrendingUp size={24} className="text-primary" />} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -313,26 +329,16 @@ function DashboardView() {
         <div className="lg:col-span-2 bg-[#111] border border-white/5 rounded-3xl p-6">
           <h3 className="text-lg font-bold mb-6">Revenue Analytics</h3>
           <div className="h-[300px] w-full flex items-center justify-center bg-white/5 rounded-xl">
-            <p className="text-white/40">Chart visualization temporarily disabled</p>
+            <p className="text-white/40">No data available yet</p>
           </div>
         </div>
 
         {/* Recent Sales */}
         <div className="bg-[#111] border border-white/5 rounded-3xl p-6">
            <h3 className="text-lg font-bold mb-6">Recent Orders</h3>
-           <div className="space-y-4">
-             {[1,2,3,4,5].map((_, i) => (
-               <div key={i} className="flex items-center justify-between p-3 hover:bg-white/5 rounded-xl transition-colors cursor-pointer">
-                 <div className="flex items-center gap-3">
-                   <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-xs font-bold">JD</div>
-                   <div>
-                     <p className="text-sm font-bold">John Doe</p>
-                     <p className="text-xs text-white/40">2 mins ago</p>
-                   </div>
-                 </div>
-                 <span className="text-green-400 font-mono text-sm">+₹450</span>
-               </div>
-             ))}
+           <div className="space-y-4 flex flex-col items-center justify-center h-[300px] text-white/30">
+             <ShoppingBag size={32} className="mb-2 opacity-50" />
+             <p>No recent orders</p>
            </div>
         </div>
       </div>
@@ -347,7 +353,7 @@ function StatCard({ title, value, change, icon }: any) {
         <div className="p-3 bg-white/5 rounded-2xl group-hover:bg-white/10 transition-colors">
           {icon}
         </div>
-        <span className={`flex items-center gap-1 text-xs font-bold px-2 py-1 rounded-full ${change.includes('+') ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'}`}>
+        <span className={`flex items-center gap-1 text-xs font-bold px-2 py-1 rounded-full ${String(change).includes('+') ? 'bg-green-500/20 text-green-400' : 'bg-white/10 text-white/50'}`}>
           {change} <ArrowUpRight size={12} />
         </span>
       </div>
@@ -357,12 +363,54 @@ function StatCard({ title, value, change, icon }: any) {
   );
 }
 
-function ProductsView() {
+function ProductsView({ products, setProducts }: { products: Product[], setProducts: any }) {
+  const [isEditing, setIsEditing] = useState<string | null>(null);
+  const [editForm, setEditForm] = useState<Partial<Product>>({});
+  const [isAdding, setIsAdding] = useState(false);
+
+  const handleDelete = (id: string) => {
+    if (confirm("Are you sure you want to delete this product?")) {
+      setProducts(products.filter(p => p.id !== id));
+      toast.success("Product deleted");
+    }
+  };
+
+  const handleEdit = (product: Product) => {
+    setIsEditing(product.id);
+    setEditForm(product);
+  };
+
+  const handleSave = () => {
+    if (isEditing && editForm) {
+      setProducts(products.map(p => p.id === isEditing ? { ...p, ...editForm } : p));
+      setIsEditing(null);
+      setEditForm({});
+      toast.success("Product updated");
+    }
+  };
+
+  const handleAdd = () => {
+    const newProduct: Product = {
+      id: `p-new-${Date.now()}`,
+      name: "New Product",
+      price: 0,
+      category: "Makhana",
+      desc: "Description here",
+      image: "",
+      color: "#ffffff"
+    };
+    setProducts([newProduct, ...products]);
+    handleEdit(newProduct);
+  };
+
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="flex justify-between items-center">
         <h1 className="text-3xl font-bold">Products</h1>
-        <button className="px-4 py-2 bg-primary text-black rounded-lg text-sm font-bold hover:bg-primary/90 transition-colors flex items-center gap-2">
+        <button 
+          onClick={handleAdd}
+          className="px-4 py-2 bg-primary text-black rounded-lg text-sm font-bold hover:bg-primary/90 transition-colors flex items-center gap-2"
+        >
           <Plus size={16} /> Add Product
         </button>
       </div>
@@ -382,18 +430,47 @@ function ProductsView() {
             {products.map((product) => (
               <tr key={product.id} className="hover:bg-white/5 transition-colors">
                 <td className="p-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-white/10 rounded-lg p-1">
-                      <img src={product.image} alt="" className="w-full h-full object-contain" />
+                  {isEditing === product.id ? (
+                    <div className="space-y-2">
+                      <Input 
+                        value={editForm.name} 
+                        onChange={e => setEditForm({...editForm, name: e.target.value})}
+                        className="bg-black border-white/20 h-8"
+                      />
                     </div>
-                    <span className="font-bold">{product.name}</span>
-                  </div>
+                  ) : (
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 bg-white/10 rounded-lg p-1">
+                        <img src={product.image} alt="" className="w-full h-full object-contain" />
+                      </div>
+                      <span className="font-bold">{product.name}</span>
+                    </div>
+                  )}
                 </td>
-                <td className="p-4 font-mono text-white/80">₹{product.price}</td>
+                <td className="p-4 font-mono text-white/80">
+                  {isEditing === product.id ? (
+                    <Input 
+                      type="number"
+                      value={editForm.price} 
+                      onChange={e => setEditForm({...editForm, price: Number(e.target.value)})}
+                      className="bg-black border-white/20 w-24 h-8"
+                    />
+                  ) : (
+                    `₹${product.price}`
+                  )}
+                </td>
                 <td className="p-4">
-                  <span className="px-2 py-1 rounded bg-white/10 text-xs border border-white/10">
-                    {product.category}
-                  </span>
+                   {isEditing === product.id ? (
+                    <Input 
+                      value={editForm.category} 
+                      onChange={e => setEditForm({...editForm, category: e.target.value as any})}
+                      className="bg-black border-white/20 w-32 h-8"
+                    />
+                  ) : (
+                    <span className="px-2 py-1 rounded bg-white/10 text-xs border border-white/10">
+                      {product.category}
+                    </span>
+                  )}
                 </td>
                 <td className="p-4">
                   <span className="px-2 py-1 rounded bg-green-500/20 text-green-400 text-xs border border-green-500/20">
@@ -401,9 +478,27 @@ function ProductsView() {
                   </span>
                 </td>
                 <td className="p-4">
-                  <button className="p-2 hover:bg-white/10 rounded-lg transition-colors">
-                    <MoreHorizontal size={16} className="text-white/60" />
-                  </button>
+                  <div className="flex items-center gap-2">
+                    {isEditing === product.id ? (
+                      <>
+                        <button onClick={handleSave} className="p-2 bg-primary/20 text-primary hover:bg-primary/30 rounded-lg transition-colors">
+                          <Save size={16} />
+                        </button>
+                        <button onClick={() => setIsEditing(null)} className="p-2 bg-white/5 hover:bg-white/10 rounded-lg transition-colors">
+                          <X size={16} />
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <button onClick={() => handleEdit(product)} className="p-2 hover:bg-white/10 rounded-lg transition-colors">
+                          <Edit2 size={16} className="text-white/60" />
+                        </button>
+                        <button onClick={() => handleDelete(product.id)} className="p-2 hover:bg-red-500/20 text-white/60 hover:text-red-500 rounded-lg transition-colors">
+                          <Trash2 size={16} />
+                        </button>
+                      </>
+                    )}
+                  </div>
                 </td>
               </tr>
             ))}
