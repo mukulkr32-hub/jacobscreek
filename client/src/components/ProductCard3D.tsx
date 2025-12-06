@@ -31,16 +31,7 @@ export function ProductCard3D({ product, index = 0 }: { product: Product, index?
               alt={product.name}
               className="w-full h-full object-contain drop-shadow-2xl"
               whileHover={{ scale: 1.1, rotate: 5, y: -10 }}
-              animate={product.id === 'p-velvet' ? { 
-                y: [0, -15, 0],
-                rotate: [0, 2, -2, 0],
-                scale: [1, 1.05, 1]
-              } : undefined}
-              transition={product.id === 'p-velvet' ? {
-                duration: 4,
-                repeat: Infinity,
-                ease: "easeInOut"
-              } : { type: "spring", stiffness: 300 }}
+              transition={{ type: "spring", stiffness: 300 }}
             />
           </div>
 
