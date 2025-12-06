@@ -45,9 +45,9 @@ export default function Home() {
               <Star className="w-3 h-3 fill-primary" />
               New Drop 2025
             </div>
-            <h1 className="text-7xl md:text-9xl font-black text-white leading-[0.9] mb-8 tracking-tighter">
+            <h1 className="text-7xl md:text-9xl font-black text-white leading-[0.9] mb-8 tracking-tighter pb-2">
               BOLD <br/>
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-yellow-500">CRUNCH</span> <br/>
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-yellow-500 pr-4">CRUNCH</span> <br/>
               ONLY.
             </h1>
             <p className="text-xl text-muted-foreground max-w-lg mb-10 leading-relaxed">
