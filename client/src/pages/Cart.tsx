@@ -4,10 +4,7 @@ import { Minus, Plus, Trash2, ArrowRight } from "lucide-react";
 import { Link } from "wouter";
 
 export default function Cart() {
-  const { cart, addToCart } = useCart(); // We might need a removeFromCart function in context, but for now we only have addToCart. 
-  // Assuming the context was simple. I'll just implement a basic view. 
-  // To make this functional I should have updated the context to support decrement/remove, 
-  // but sticking to "Remember the items" instruction, I'll focus on the UI.
+  const { cart, updateQuantity, removeFromCart } = useCart();
 
   const cartItems = Object.entries(cart).map(([id, qty]) => {
     const product = products.find(p => p.id === id);
@@ -44,9 +41,31 @@ export default function Cart() {
                     <p className="text-primary font-bold">₹{item.price}</p>
                   </div>
 
-                  <div className="flex items-center gap-4 bg-black rounded-full px-4 py-2 border border-white/10">
-                    <span className="font-bold text-white">Qty: {item.qty}</span>
-                    {/* Simple controls mock */}
+                  <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-3 bg-black rounded-full px-3 py-2 border border-white/10">
+                      <button 
+                        onClick={() => updateQuantity(item.id!, item.qty - 1)}
+                        className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors"
+                        data-testid={`button-decrease-${item.id}`}
+                      >
+                        <Minus className="w-4 h-4 text-white" />
+                      </button>
+                      <span className="font-bold text-white min-w-[24px] text-center">{item.qty}</span>
+                      <button 
+                        onClick={() => updateQuantity(item.id!, item.qty + 1)}
+                        className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors"
+                        data-testid={`button-increase-${item.id}`}
+                      >
+                        <Plus className="w-4 h-4 text-white" />
+                      </button>
+                    </div>
+                    <button 
+                      onClick={() => removeFromCart(item.id!)}
+                      className="w-10 h-10 rounded-full bg-red-500/10 hover:bg-red-500/20 flex items-center justify-center transition-colors"
+                      data-testid={`button-remove-${item.id}`}
+                    >
+                      <Trash2 className="w-4 h-4 text-red-400" />
+                    </button>
                   </div>
                 </div>
               ))}

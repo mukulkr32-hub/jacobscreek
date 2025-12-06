@@ -11,6 +11,9 @@ type CartItem = {
 type CartContextType = {
   cart: Record<string, number>; // id -> quantity
   addToCart: (product: { id: string; name: string; price: number }) => void;
+  updateQuantity: (id: string, quantity: number) => void;
+  removeFromCart: (id: string) => void;
+  clearCart: () => void;
   cartCount: number;
   getCartItems: () => string[];
 };
@@ -26,16 +29,39 @@ export function CartProvider({ children }: { children: ReactNode }) {
       [product.id]: (prev[product.id] || 0) + 1,
     }));
     
-    // Show toast notification
     toast.success(`${product.name} added to stash!`, {
       style: {
-        background: '#FF5722', // Primary Orange
+        background: '#FF5722',
         color: '#fff',
         border: '1px solid rgba(255,255,255,0.1)',
         fontWeight: 'bold',
       },
       description: "Check your haul in the cart.",
     });
+  };
+
+  const updateQuantity = (id: string, quantity: number) => {
+    if (quantity <= 0) {
+      removeFromCart(id);
+      return;
+    }
+    setCart((prev) => ({
+      ...prev,
+      [id]: quantity,
+    }));
+  };
+
+  const removeFromCart = (id: string) => {
+    setCart((prev) => {
+      const newCart = { ...prev };
+      delete newCart[id];
+      return newCart;
+    });
+    toast.success("Item removed from cart");
+  };
+
+  const clearCart = () => {
+    setCart({});
   };
 
   const cartCount = Object.values(cart).reduce((s, n) => s + n, 0);
@@ -51,7 +77,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <CartContext.Provider value={{ cart, addToCart, cartCount, getCartItems }}>
+    <CartContext.Provider value={{ cart, addToCart, updateQuantity, removeFromCart, clearCart, cartCount, getCartItems }}>
       {children}
     </CartContext.Provider>
   );
