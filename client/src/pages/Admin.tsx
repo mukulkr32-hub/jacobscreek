@@ -13,13 +13,28 @@ import {
   MoreHorizontal,
   TrendingUp,
   DollarSign,
-  ArrowUpRight
+  ArrowUpRight,
+  Lock,
+  User,
+  Mail,
+  Phone,
+  Eye,
+  EyeOff
 } from "lucide-react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { products } from "@/lib/products";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { toast } from "sonner";
 
 export default function Admin() {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [activeTab, setActiveTab] = useState("dashboard");
+
+  if (!isAuthenticated) {
+    return <LoginView onLogin={() => setIsAuthenticated(true)} />;
+  }
 
   return (
     <div className="flex h-screen bg-[#0a0a0a] text-white overflow-hidden font-sans">
@@ -59,10 +74,13 @@ export default function Admin() {
 
         <div className="p-4 border-t border-white/10 space-y-2">
           <SidebarItem icon={<Settings size={20} />} label="Account" />
-          <Link href="/" className="flex items-center gap-3 px-4 py-3 text-white/60 hover:text-white hover:bg-white/5 rounded-xl transition-colors w-full cursor-pointer">
+          <button 
+            onClick={() => setIsAuthenticated(false)}
+            className="flex items-center gap-3 px-4 py-3 text-white/60 hover:text-white hover:bg-white/5 rounded-xl transition-colors w-full cursor-pointer text-left"
+          >
               <LogOut size={20} />
               <span>Exit</span>
-          </Link>
+          </button>
         </div>
       </aside>
 
@@ -94,6 +112,134 @@ export default function Admin() {
           {activeTab === "orders" && <OrdersView />}
         </div>
       </main>
+    </div>
+  );
+}
+
+function LoginView({ onLogin }: { onLogin: () => void }) {
+  const [isLogin, setIsLogin] = useState(true);
+  const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    
+    // Mock login delay
+    setTimeout(() => {
+      setIsLoading(false);
+      onLogin();
+      toast.success(isLogin ? "Welcome back!" : "Account created successfully!");
+    }, 1500);
+  };
+
+  return (
+    <div className="min-h-screen w-full bg-black flex items-center justify-center relative overflow-hidden p-4">
+      {/* Background Elements */}
+      <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-20 animate-pulse" />
+      <div className="absolute top-[-20%] right-[-10%] w-[600px] h-[600px] bg-primary/10 rounded-full blur-[120px]" />
+      <div className="absolute bottom-[-20%] left-[-10%] w-[500px] h-[500px] bg-orange-600/10 rounded-full blur-[100px]" />
+
+      <motion.div 
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+        className="w-full max-w-md z-10"
+      >
+        <div className="bg-[#0a0a0a] border border-white/10 rounded-3xl p-8 shadow-[0_0_50px_rgba(0,0,0,0.5)] backdrop-blur-xl">
+          <div className="text-center mb-8">
+            <div className="w-12 h-12 bg-primary rounded-xl flex items-center justify-center font-bold text-black text-2xl mx-auto mb-4 shadow-[0_0_20px_rgba(255,87,34,0.3)]">M</div>
+            <h1 className="text-2xl font-bold text-white mb-2">
+              {isLogin ? "Welcome Back" : "Create Account"}
+            </h1>
+            <p className="text-white/40 text-sm">
+              {isLogin ? "Enter your details to access your account" : "Join the Maeri community today"}
+            </p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-5">
+            {!isLogin && (
+              <div className="space-y-2">
+                <Label className="text-white/70">Full Name</Label>
+                <div className="relative">
+                  <User className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30 w-4 h-4" />
+                  <Input placeholder="John Doe" className="pl-10 bg-white/5 border-white/10 text-white placeholder:text-white/20 focus:border-primary/50 focus:ring-primary/20" required />
+                </div>
+              </div>
+            )}
+
+            <div className="space-y-2">
+              <Label className="text-white/70">Email or Mobile</Label>
+              <div className="relative">
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30 w-4 h-4" />
+                <Input placeholder="hello@example.com" className="pl-10 bg-white/5 border-white/10 text-white placeholder:text-white/20 focus:border-primary/50 focus:ring-primary/20" required />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex justify-between items-center">
+                <Label className="text-white/70">Password</Label>
+                {isLogin && (
+                  <button type="button" className="text-xs text-primary hover:text-primary/80 transition-colors">
+                    Forgot Password?
+                  </button>
+                )}
+              </div>
+              <div className="relative">
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30 w-4 h-4" />
+                <Input 
+                  type={showPassword ? "text" : "password"} 
+                  placeholder="••••••••" 
+                  className="pl-10 pr-10 bg-white/5 border-white/10 text-white placeholder:text-white/20 focus:border-primary/50 focus:ring-primary/20" 
+                  required 
+                />
+                <button 
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/70 transition-colors"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+
+            <Button 
+              type="submit" 
+              className="w-full bg-primary text-black font-bold hover:bg-primary/90 h-11 text-base shadow-[0_0_20px_rgba(255,87,34,0.2)] hover:shadow-[0_0_30px_rgba(255,87,34,0.4)] transition-all"
+              disabled={isLoading}
+            >
+              {isLoading ? (
+                <div className="flex items-center gap-2">
+                  <span className="w-4 h-4 border-2 border-black/30 border-t-black rounded-full animate-spin" />
+                  Processing...
+                </div>
+              ) : (
+                isLogin ? "Sign In" : "Create Account"
+              )}
+            </Button>
+          </form>
+
+          <div className="mt-8 text-center">
+            <p className="text-white/40 text-sm">
+              {isLogin ? "Don't have an account?" : "Already have an account?"}
+              <button 
+                onClick={() => setIsLogin(!isLogin)}
+                className="text-primary font-bold ml-2 hover:underline"
+              >
+                {isLogin ? "Sign Up" : "Sign In"}
+              </button>
+            </p>
+          </div>
+        </div>
+        
+        <div className="text-center mt-6 text-white/20 text-xs">
+          <Link href="/">
+            <a className="hover:text-white transition-colors flex items-center justify-center gap-2">
+              ← Back to Store
+            </a>
+          </Link>
+        </div>
+      </motion.div>
     </div>
   );
 }
