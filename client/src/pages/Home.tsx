@@ -90,13 +90,13 @@ export default function Home() {
             <motion.img 
               src={mascotFlying} 
               alt="Flying Makhana Mascot" 
-              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-[600px] z-10 pointer-events-none"
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-[500px] z-10 pointer-events-none"
               initial={{ y: 100, opacity: 0, rotate: -10 }}
               animate={{ 
                 y: [0, -20, 0], 
                 rotate: [0, 2, -2, 0],
                 opacity: 1,
-                scale: isVideoMode ? 0.85 : 1,
+                scale: isVideoMode ? 0.75 : 1,
                 x: isVideoMode ? -40 : 0
               }}
               transition={{ 
@@ -115,10 +115,10 @@ export default function Home() {
                   <motion.img 
                     src={mascotPopcorn} 
                     alt="Popcorn Mascot" 
-                    className="absolute top-20 right-0 w-48 z-20 pointer-events-none drop-shadow-[0_0_30px_rgba(255,255,0,0.2)]"
+                    className="absolute top-20 right-10 w-32 z-20 pointer-events-none drop-shadow-[0_0_30px_rgba(255,255,0,0.2)]"
                     initial={{ x: 100, opacity: 0, rotate: 15, scale: 0.8 }}
                     animate={{ 
-                        x: 40, 
+                        x: 0, 
                         opacity: 1, 
                         rotate: -5, 
                         scale: 1,
@@ -137,7 +137,7 @@ export default function Home() {
                   <motion.img 
                     src={mascotRice} 
                     alt="Rice Sheet Mascot" 
-                    className="absolute bottom-10 left-10 w-56 z-0 pointer-events-none drop-shadow-[0_0_30px_rgba(255,255,255,0.15)]"
+                    className="absolute bottom-20 left-20 w-40 z-0 pointer-events-none drop-shadow-[0_0_30px_rgba(255,255,255,0.15)]"
                     initial={{ x: -100, y: 50, opacity: 0, rotate: -15, scale: 0.8 }}
                     animate={{ 
                         x: 0, 
