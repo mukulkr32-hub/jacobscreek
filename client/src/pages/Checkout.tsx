@@ -1,7 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useCart } from "@/lib/cart-context";
 import { useUser } from "@/lib/user-context";
-import { products } from "@/lib/products";
 import { ArrowLeft, Truck, MapPin, User, Mail, Phone, Loader2 } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
@@ -9,23 +8,62 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 
+interface Product {
+  id: string;
+  name: string;
+  price: number;
+  desc: string;
+  category: string;
+  image: string;
+  color?: string;
+  sellingPoints?: string[];
+  active?: boolean;
+}
+
 export default function Checkout() {
   const { cart, clearCart } = useCart();
   const { user } = useUser();
   const [, setLocation] = useLocation();
   const [isLoading, setIsLoading] = useState(false);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [isLoadingProducts, setIsLoadingProducts] = useState(true);
   
   const [name, setName] = useState(user?.name || "");
   const [email, setEmail] = useState(user?.email || "");
   const [phone, setPhone] = useState(user?.phone || "");
   const [address, setAddress] = useState("");
 
+  useEffect(() => {
+    async function fetchProducts() {
+      try {
+        const res = await fetch("/api/products");
+        if (res.ok) {
+          const data = await res.json();
+          setProducts(data);
+        }
+      } catch (error) {
+        console.error("Failed to fetch products:", error);
+      } finally {
+        setIsLoadingProducts(false);
+      }
+    }
+    fetchProducts();
+  }, []);
+
   const cartItems = Object.entries(cart).map(([id, qty]) => {
     const product = products.find(p => p.id === id);
     return product ? { ...product, quantity: qty } : null;
-  }).filter(Boolean) as any[];
+  }).filter(Boolean) as (Product & { quantity: number })[];
 
   const total = cartItems.reduce((acc, item) => acc + (item.price * item.quantity), 0);
+
+  if (isLoadingProducts) {
+    return (
+      <div className="min-h-screen pt-20 pb-32 flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   if (cartItems.length === 0) {
     return (

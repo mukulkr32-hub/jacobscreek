@@ -1,11 +1,30 @@
-import { products } from "@/lib/products";
-import { ProductCard3D } from "@/components/ProductCard3D";
-import { useState } from "react";
+import { ProductCard3D, Product } from "@/components/ProductCard3D";
+import { useState, useEffect } from "react";
+import { Loader2 } from "lucide-react";
 
 const categories = ["All", "Makhana", "Popcorn", "Rice Sheet", "Peanuts"];
 
 export default function Shop() {
   const [activeCategory, setActiveCategory] = useState("All");
+  const [products, setProducts] = useState<Product[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchProducts() {
+      try {
+        const res = await fetch("/api/products");
+        if (res.ok) {
+          const data = await res.json();
+          setProducts(data.filter((p: Product) => p.active !== false));
+        }
+      } catch (error) {
+        console.error("Failed to fetch products:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    fetchProducts();
+  }, []);
 
   const filteredProducts = activeCategory === "All" 
     ? products 
@@ -36,11 +55,21 @@ export default function Shop() {
         </div>
 
         {/* Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-16">
-          {filteredProducts.map((product, idx) => (
-            <ProductCard3D key={product.id} product={product} index={idx} />
-          ))}
-        </div>
+        {isLoading ? (
+          <div className="flex items-center justify-center py-20">
+            <Loader2 className="w-8 h-8 animate-spin text-primary" />
+          </div>
+        ) : filteredProducts.length === 0 ? (
+          <div className="text-center py-20 text-muted-foreground">
+            <p>No products found in this category.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-16">
+            {filteredProducts.map((product, idx) => (
+              <ProductCard3D key={product.id} product={product} index={idx} />
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

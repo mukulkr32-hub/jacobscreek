@@ -1,14 +1,53 @@
-import { products } from "@/lib/products";
 import { useCart } from "@/lib/cart-context";
 import { useRoute, Link } from "wouter";
 import { motion } from "framer-motion";
-import { ArrowLeft, ShoppingBag, Star, Truck, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ShoppingBag, Star, Truck, ShieldCheck, Loader2 } from "lucide-react";
 import NotFound from "./not-found";
+import { useState, useEffect } from "react";
+
+interface Product {
+  id: string;
+  name: string;
+  price: number;
+  desc: string;
+  category: string;
+  image: string;
+  color?: string;
+  sellingPoints?: string[];
+  active?: boolean;
+}
 
 export default function ProductDetail() {
   const [, params] = useRoute("/product/:id");
   const { addToCart } = useCart();
-  const product = products.find(p => p.id === params?.id);
+  const [product, setProduct] = useState<Product | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchProduct() {
+      if (!params?.id) return;
+      try {
+        const res = await fetch(`/api/products/${params.id}`);
+        if (res.ok) {
+          const data = await res.json();
+          setProduct(data);
+        }
+      } catch (error) {
+        console.error("Failed to fetch product:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    fetchProduct();
+  }, [params?.id]);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen pt-24 pb-20 flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   if (!product) return <NotFound />;
 
@@ -30,7 +69,7 @@ export default function ProductDetail() {
           >
             <div 
               className="absolute inset-0 opacity-20 blur-3xl transition-all duration-1000 group-hover:opacity-40"
-              style={{ backgroundColor: product.color }} 
+              style={{ backgroundColor: product.color || "#FF5722" }} 
             />
             <motion.img 
               src={product.image} 

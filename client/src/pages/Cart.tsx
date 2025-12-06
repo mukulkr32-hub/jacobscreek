@@ -1,17 +1,56 @@
+import { useEffect, useState } from "react";
 import { useCart } from "@/lib/cart-context";
-import { products } from "@/lib/products";
-import { Minus, Plus, Trash2, ArrowRight } from "lucide-react";
+import { Minus, Plus, Trash2, ArrowRight, Loader2 } from "lucide-react";
 import { Link } from "wouter";
+
+interface Product {
+  id: string;
+  name: string;
+  price: number;
+  desc: string;
+  category: string;
+  image: string;
+  color?: string;
+  sellingPoints?: string[];
+  active?: boolean;
+}
 
 export default function Cart() {
   const { cart, updateQuantity, removeFromCart } = useCart();
+  const [products, setProducts] = useState<Product[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchProducts() {
+      try {
+        const res = await fetch("/api/products");
+        if (res.ok) {
+          const data = await res.json();
+          setProducts(data);
+        }
+      } catch (error) {
+        console.error("Failed to fetch products:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    fetchProducts();
+  }, []);
 
   const cartItems = Object.entries(cart).map(([id, qty]) => {
     const product = products.find(p => p.id === id);
-    return { ...product, qty };
-  }).filter(item => item.id); // filter out undefined if any
+    return product ? { ...product, qty } : null;
+  }).filter(Boolean) as (Product & { qty: number })[];
 
   const total = cartItems.reduce((acc, item) => acc + (item.price || 0) * item.qty, 0);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen pt-20 pb-32 flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen pt-20 pb-32">

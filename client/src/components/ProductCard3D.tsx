@@ -1,8 +1,19 @@
 import { motion } from "framer-motion";
 import { useCart } from "@/lib/cart-context";
-import { Product } from "@/lib/products";
 import { Plus, ShoppingBag } from "lucide-react";
 import { Link } from "wouter";
+
+export interface Product {
+  id: string;
+  name: string;
+  price: number;
+  desc: string;
+  category: string;
+  image: string;
+  color?: string;
+  sellingPoints?: string[];
+  active?: boolean;
+}
 
 export function ProductCard3D({ product, index = 0 }: { product: Product, index?: number }) {
   const { addToCart } = useCart();
@@ -21,7 +32,7 @@ export function ProductCard3D({ product, index = 0 }: { product: Product, index?
           {/* Background Gradient Blob */}
           <div 
             className="absolute -top-20 -right-20 w-64 h-64 rounded-full opacity-20 blur-3xl transition-transform duration-700 group-hover:scale-150"
-            style={{ backgroundColor: product.color }}
+            style={{ backgroundColor: product.color || "#FF5722" }}
           />
           
           {/* Image Container */}

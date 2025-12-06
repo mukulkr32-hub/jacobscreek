@@ -1,14 +1,15 @@
 import { motion, useScroll, useTransform } from "framer-motion";
-import { products } from "@/lib/products";
-import { ProductCard3D } from "@/components/ProductCard3D";
+import { ProductCard3D, Product } from "@/components/ProductCard3D";
 import mascotFlying from "@assets/generated_images/cute_3d_makhana_mascot_with_cloak_on_black.png";
-import { ArrowRight, Star, ChevronRight } from "lucide-react";
+import { ArrowRight, Star, ChevronRight, Loader2 } from "lucide-react";
 import { Link } from "wouter";
 import { useState, useEffect } from "react";
 
 export default function Home() {
   const { scrollY } = useScroll();
   const y1 = useTransform(scrollY, [0, 500], [0, 100]);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   
   // Mouse movement effect
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
@@ -23,6 +24,23 @@ export default function Home() {
     
     window.addEventListener("mousemove", handleMouseMove);
     return () => window.removeEventListener("mousemove", handleMouseMove);
+  }, []);
+
+  useEffect(() => {
+    async function fetchProducts() {
+      try {
+        const res = await fetch("/api/products");
+        if (res.ok) {
+          const data = await res.json();
+          setProducts(data.filter((p: Product) => p.active !== false));
+        }
+      } catch (error) {
+        console.error("Failed to fetch products:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    fetchProducts();
   }, []);
 
   const categories = ["Makhana", "Popcorn", "Rice Sheet"];
@@ -97,33 +115,40 @@ export default function Home() {
       </section>
 
       {/* CATEGORIZED SECTIONS */}
-      {categories.map((category, i) => {
-        const categoryProducts = products.filter(p => p.category === category);
-        return (
-          <section key={category} className={`py-20 relative ${i % 2 === 0 ? "bg-background" : "bg-secondary/30"}`}>
-            <div className="container mx-auto px-6">
-              <div className="flex justify-between items-end mb-12">
-                <div>
-                  <div className="flex items-center gap-4 mb-2">
-                    <span className="w-12 h-[2px] bg-primary"></span>
-                    <span className="text-primary font-bold uppercase tracking-widest text-sm">Collection 0{i+1}</span>
+      {isLoading ? (
+        <section className="py-20 flex items-center justify-center">
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        </section>
+      ) : (
+        categories.map((category, i) => {
+          const categoryProducts = products.filter(p => p.category === category);
+          if (categoryProducts.length === 0) return null;
+          return (
+            <section key={category} className={`py-20 relative ${i % 2 === 0 ? "bg-background" : "bg-secondary/30"}`}>
+              <div className="container mx-auto px-6">
+                <div className="flex justify-between items-end mb-12">
+                  <div>
+                    <div className="flex items-center gap-4 mb-2">
+                      <span className="w-12 h-[2px] bg-primary"></span>
+                      <span className="text-primary font-bold uppercase tracking-widest text-sm">Collection 0{i+1}</span>
+                    </div>
+                    <h2 className="text-5xl md:text-7xl font-black text-white uppercase">{category}</h2>
                   </div>
-                  <h2 className="text-5xl md:text-7xl font-black text-white uppercase">{category}</h2>
+                  <Link href="/shop" className="hidden md:flex items-center gap-2 text-muted-foreground font-bold hover:text-primary transition-colors group cursor-pointer">
+                      View All <ChevronRight className="group-hover:translate-x-2 transition-transform w-5 h-5" />
+                  </Link>
                 </div>
-                <Link href="/shop" className="hidden md:flex items-center gap-2 text-muted-foreground font-bold hover:text-primary transition-colors group cursor-pointer">
-                    View All <ChevronRight className="group-hover:translate-x-2 transition-transform w-5 h-5" />
-                </Link>
-              </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-                {categoryProducts.map((product, idx) => (
-                  <ProductCard3D key={product.id} product={product} index={idx} />
-                ))}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                  {categoryProducts.map((product, idx) => (
+                    <ProductCard3D key={product.id} product={product} index={idx} />
+                  ))}
+                </div>
               </div>
-            </div>
-          </section>
-        );
-      })}
+            </section>
+          );
+        })
+      )}
 
       {/* BIG BANNER */}
       <section className="py-20 bg-primary relative overflow-hidden">
