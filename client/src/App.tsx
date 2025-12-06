@@ -10,6 +10,8 @@ import NotFound from "@/pages/not-found";
 import Home from "@/pages/Home";
 import Shop from "@/pages/Shop";
 import Cart from "@/pages/Cart";
+import Checkout from "@/pages/Checkout";
+import CheckoutSuccess from "@/pages/CheckoutSuccess";
 import ProductDetail from "@/pages/ProductDetail";
 import Admin from "@/pages/Admin";
 import Account from "@/pages/Account";
@@ -30,6 +32,8 @@ function Router() {
             <Route path="/" component={Home} />
             <Route path="/shop" component={Shop} />
             <Route path="/cart" component={Cart} />
+            <Route path="/checkout" component={Checkout} />
+            <Route path="/checkout/success" component={CheckoutSuccess} />
             <Route path="/product/:id" component={ProductDetail} />
             <Route component={NotFound} />
           </Switch>

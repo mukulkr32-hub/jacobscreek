@@ -87,9 +87,11 @@ export default function Cart() {
                 <span>Total</span>
                 <span>₹{total}</span>
               </div>
-              <button className="w-full bg-white text-black py-4 rounded-xl font-black text-lg hover:bg-primary hover:text-white transition-all flex items-center justify-center gap-2">
-                CHECKOUT <ArrowRight className="w-5 h-5" />
-              </button>
+              <Link href="/checkout">
+                <button className="w-full bg-white text-black py-4 rounded-xl font-black text-lg hover:bg-primary hover:text-white transition-all flex items-center justify-center gap-2" data-testid="button-checkout">
+                  CHECKOUT <ArrowRight className="w-5 h-5" />
+                </button>
+              </Link>
             </div>
           </div>
         )}

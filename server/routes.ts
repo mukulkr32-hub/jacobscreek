@@ -5,6 +5,7 @@ import { generateOtp, sendOtpEmail, sendOrderConfirmation } from "./email";
 import { insertUserSchema, insertProductSchema, insertOrderSchema } from "@shared/schema";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
+import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
 
 const ADMIN_EMAIL = "admin@maeri.in";
 const ADMIN_PASSWORD = "AMP@2025AMP";
@@ -352,6 +353,135 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Get dashboard stats error:", error);
       res.status(500).json({ error: "Failed to get dashboard stats" });
+    }
+  });
+
+  app.get("/api/stripe/config", async (req, res) => {
+    try {
+      const publishableKey = await getStripePublishableKey();
+      res.json({ publishableKey });
+    } catch (error) {
+      console.error("Get Stripe config error:", error);
+      res.status(500).json({ error: "Failed to get Stripe config" });
+    }
+  });
+
+  app.post("/api/checkout/create-session", async (req, res) => {
+    try {
+      const { items, customerEmail, customerName, customerPhone, shippingAddress } = req.body;
+      
+      if (!items || !Array.isArray(items) || items.length === 0) {
+        return res.status(400).json({ error: "Cart items are required" });
+      }
+
+      if (!customerEmail || !customerName || !shippingAddress) {
+        return res.status(400).json({ error: "Customer details and shipping address are required" });
+      }
+
+      const allProducts = await storage.getProducts();
+      
+      const validatedItems: { id: string; name: string; price: number; quantity: number; image: string }[] = [];
+      for (const item of items) {
+        const product = allProducts.find((p: any) => p.id === item.id);
+        if (!product) {
+          return res.status(400).json({ error: `Product ${item.id} not found` });
+        }
+        validatedItems.push({
+          id: product.id,
+          name: product.name,
+          price: product.price,
+          quantity: item.quantity,
+          image: product.image,
+        });
+      }
+
+      const stripe = await getUncachableStripeClient();
+
+      const lineItems = validatedItems.map((item) => ({
+        price_data: {
+          currency: 'inr',
+          product_data: {
+            name: item.name,
+            images: item.image ? [`https://${process.env.REPLIT_DOMAINS?.split(',')[0]}${item.image}`] : [],
+          },
+          unit_amount: Math.round(item.price * 100),
+        },
+        quantity: item.quantity,
+      }));
+
+      const baseUrl = `https://${process.env.REPLIT_DOMAINS?.split(',')[0]}`;
+      
+      const session = await stripe.checkout.sessions.create({
+        payment_method_types: ['card', 'link'],
+        payment_method_options: {
+          card: {
+            setup_future_usage: undefined,
+          },
+        },
+        line_items: lineItems,
+        mode: 'payment',
+        success_url: `${baseUrl}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${baseUrl}/cart`,
+        customer_email: customerEmail,
+        metadata: {
+          customerName,
+          customerPhone: customerPhone || '',
+          shippingAddress,
+          items: JSON.stringify(validatedItems.map((i) => ({ id: i.id, name: i.name, qty: i.quantity, price: i.price }))),
+        },
+        shipping_address_collection: {
+          allowed_countries: ['IN'],
+        },
+      });
+
+      res.json({ url: session.url, sessionId: session.id });
+    } catch (error: any) {
+      console.error("Create checkout session error:", error);
+      res.status(500).json({ error: error.message || "Failed to create checkout session" });
+    }
+  });
+
+  app.get("/api/checkout/session/:sessionId", async (req, res) => {
+    try {
+      const { sessionId } = req.params;
+      const stripe = await getUncachableStripeClient();
+      
+      const session = await stripe.checkout.sessions.retrieve(sessionId);
+      
+      if (session.payment_status === 'paid' && session.metadata) {
+        const items = JSON.parse(session.metadata.items || '[]');
+        const total = items.reduce((sum: number, item: any) => sum + (item.price * item.qty), 0);
+        
+        const order = await storage.createOrder({
+          customerName: session.metadata.customerName || 'Guest',
+          customerEmail: session.customer_email || '',
+          customerPhone: session.metadata.customerPhone || '',
+          shippingAddress: session.metadata.shippingAddress || '',
+          items: items,
+          totalAmount: total,
+          status: 'confirmed',
+        });
+
+        await sendOrderConfirmation(order.customerEmail, order);
+        
+        res.json({ 
+          success: true, 
+          order,
+          session: {
+            id: session.id,
+            paymentStatus: session.payment_status,
+            customerEmail: session.customer_email,
+          }
+        });
+      } else {
+        res.json({ 
+          success: false, 
+          paymentStatus: session.payment_status,
+        });
+      }
+    } catch (error: any) {
+      console.error("Get checkout session error:", error);
+      res.status(500).json({ error: error.message || "Failed to get checkout session" });
     }
   });
 
