@@ -21,7 +21,7 @@ export function Header() {
   const navLinks = [
     { href: "/", label: "Home" },
     { href: "/shop", label: "Shop All" },
-    { href: "/about", label: "Our Story" },
+    { href: "/our-story", label: "Our Story" },
   ];
 
   const handleSearch = () => {

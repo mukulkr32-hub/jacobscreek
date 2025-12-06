@@ -16,6 +16,7 @@ import CheckoutFailure from "@/pages/CheckoutFailure";
 import ProductDetail from "@/pages/ProductDetail";
 import Admin from "@/pages/Admin";
 import Account from "@/pages/Account";
+import OurStory from "@/pages/OurStory";
 
 function Router() {
   return (
@@ -37,6 +38,7 @@ function Router() {
             <Route path="/checkout/success" component={CheckoutSuccess} />
             <Route path="/checkout/failure" component={CheckoutFailure} />
             <Route path="/product/:id" component={ProductDetail} />
+            <Route path="/our-story" component={OurStory} />
             <Route component={NotFound} />
           </Switch>
         </Layout>

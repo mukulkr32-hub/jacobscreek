@@ -21,10 +21,8 @@ export default function Cart() {
         {cartItems.length === 0 ? (
           <div className="text-center py-20 border border-dashed border-white/20 rounded-3xl">
             <p className="text-2xl text-muted-foreground mb-8">Your cart feels light...</p>
-            <Link href="/shop">
-              <a className="bg-primary text-white px-8 py-4 rounded-full font-bold text-lg hover:bg-white hover:text-black transition-all">
-                Start Stashing
-              </a>
+            <Link href="/shop" className="bg-primary text-white px-8 py-4 rounded-full font-bold text-lg hover:bg-white hover:text-black transition-all inline-block">
+              Start Stashing
             </Link>
           </div>
         ) : (
@@ -87,10 +85,8 @@ export default function Cart() {
                 <span>Total</span>
                 <span>₹{total}</span>
               </div>
-              <Link href="/checkout">
-                <button className="w-full bg-white text-black py-4 rounded-xl font-black text-lg hover:bg-primary hover:text-white transition-all flex items-center justify-center gap-2" data-testid="button-checkout">
-                  CHECKOUT <ArrowRight className="w-5 h-5" />
-                </button>
+              <Link href="/checkout" className="w-full bg-white text-black py-4 rounded-xl font-black text-lg hover:bg-primary hover:text-white transition-all flex items-center justify-center gap-2" data-testid="button-checkout">
+                CHECKOUT <ArrowRight className="w-5 h-5" />
               </Link>
             </div>
           </div>
