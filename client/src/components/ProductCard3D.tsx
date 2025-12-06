@@ -13,11 +13,11 @@ export function ProductCard3D({ product, index = 0 }: { product: Product, index?
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.5, delay: index * 0.1 }}
-      className="group relative h-[420px] w-full perspective-1000"
+      className="group relative h-[480px] w-full perspective-1000"
     >
       <div className="relative h-full w-full transition-all duration-500 transform-style-3d group-hover:rotate-y-12">
         {/* Card Base */}
-        <div className="absolute inset-0 bg-card rounded-[2rem] border border-white/5 overflow-hidden shadow-2xl">
+        <div className="absolute inset-0 bg-card rounded-[2rem] border border-white/5 overflow-hidden shadow-2xl flex flex-col">
           {/* Background Gradient Blob */}
           <div 
             className="absolute -top-20 -right-20 w-64 h-64 rounded-full opacity-20 blur-3xl transition-transform duration-700 group-hover:scale-150"
@@ -25,7 +25,7 @@ export function ProductCard3D({ product, index = 0 }: { product: Product, index?
           />
           
           {/* Image Container */}
-          <div className="h-[60%] w-full p-8 flex items-center justify-center relative z-10">
+          <div className="h-[55%] w-full p-8 flex items-center justify-center relative z-10">
             <motion.img 
               src={product.image} 
               alt={product.name}
@@ -36,7 +36,7 @@ export function ProductCard3D({ product, index = 0 }: { product: Product, index?
           </div>
 
           {/* Content */}
-          <div className="h-[40%] p-6 flex flex-col justify-between relative z-20 bg-gradient-to-t from-black/80 to-transparent">
+          <div className="h-[45%] p-6 flex flex-col justify-between relative z-20 bg-gradient-to-t from-black/80 to-transparent">
             <div>
               <div className="flex justify-between items-start mb-2">
                  <span className="text-xs font-bold uppercase tracking-widest text-white/50">{product.category}</span>

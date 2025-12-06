@@ -30,7 +30,9 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <CartProvider>
         <TooltipProvider>
-          <Toaster position="bottom-right" theme="dark" />
+          <Toaster position="top-center" theme="dark" toastOptions={{
+            style: { zIndex: 99999 }
+          }} />
           <Router />
         </TooltipProvider>
       </CartProvider>
