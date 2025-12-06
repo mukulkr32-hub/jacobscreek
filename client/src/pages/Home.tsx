@@ -28,12 +28,12 @@ export default function Home() {
   return (
     <div className="overflow-hidden bg-background">
       {/* HERO SECTION */}
-      <section className="relative min-h-[90vh] flex items-center pt-20 overflow-hidden">
-        {/* Background Gradient - No Photos */}
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,#1a1a1a_0%,#000000_100%)] z-0" />
+      <section className="relative min-h-[90vh] flex items-center pt-20 overflow-hidden bg-black">
+        {/* Background - Solid Black to match image */}
+        <div className="absolute inset-0 bg-black z-0" />
         
-        {/* Animated Circle Behind Character */}
-        <div className="absolute right-0 md:right-[10%] top-[20%] w-[500px] h-[500px] bg-primary/20 rounded-full blur-[100px] animate-pulse" />
+        {/* Subtle animated stars/dust instead of gradient to keep black base */}
+        <div className="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] animate-pulse" />
 
         <div className="container mx-auto px-6 relative z-20 grid md:grid-cols-2 gap-12 items-center">
           <motion.div
@@ -78,7 +78,7 @@ export default function Home() {
             <motion.img 
               src={mascotFlying} 
               alt="Flying Makhana Mascot" 
-              className="w-full max-w-[700px] z-10 relative mix-blend-screen pointer-events-none"
+              className="w-full max-w-[700px] z-10 relative pointer-events-none"
               initial={{ y: 100, opacity: 0, rotate: -10 }}
               animate={{ 
                 y: [0, -30, 0], 
