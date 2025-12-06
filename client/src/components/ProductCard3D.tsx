@@ -56,7 +56,16 @@ export function ProductCard3D({ product, index = 0 }: { product: Product, index?
                   {product.name.split("—")[1] || product.name}
                 </a>
               </Link>
-              <p className="text-sm text-muted-foreground line-clamp-2">{product.desc}</p>
+              <p className="text-sm text-muted-foreground line-clamp-2 mb-3">{product.desc}</p>
+              
+              {/* Selling Points */}
+              <div className="flex flex-wrap gap-2 mb-2">
+                {product.sellingPoints?.slice(0, 2).map((point, i) => (
+                  <span key={i} className="text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded bg-white/10 text-white/80 border border-white/10">
+                    {point}
+                  </span>
+                ))}
+              </div>
             </div>
 
             <button 

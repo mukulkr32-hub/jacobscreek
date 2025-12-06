@@ -15,6 +15,7 @@ export interface Product {
   category: 'Makhana' | 'Rice Sheet' | 'Popcorn';
   image: string;
   color: string; // For bold UI accents
+  sellingPoints?: string[];
 }
 
 export const products: Product[] = [
@@ -25,7 +26,8 @@ export const products: Product[] = [
     category: 'Makhana',
     desc: "Tangy yogurt and herb coating velveted onto premium foxnuts.", 
     image: velvetImg,
-    color: "#F5F5DC" // Beige
+    color: "#F5F5DC", // Beige
+    sellingPoints: ["Probiotic Goodness", "Slow Roasted", "Gluten Free"]
   },
   { 
     id: "p-onion", 
@@ -34,7 +36,8 @@ export const products: Product[] = [
     category: 'Makhana',
     desc: "Savory fried-onion flavor with a satisfying crunch.", 
     image: onionImg,
-    color: "#DAA520" // GoldenRod
+    color: "#DAA520", // GoldenRod
+    sellingPoints: ["Bold Savory Taste", "High Fiber", "Zero Trans Fat"]
   },
   { 
     id: "p-ember", 
@@ -43,7 +46,8 @@ export const products: Product[] = [
     category: 'Makhana',
     desc: "Crisp roasted makhana dusted with spicy peri-peri seasoning.", 
     image: emberImg,
-    color: "#FF4500" // OrangeRed
+    color: "#FF4500", // OrangeRed
+    sellingPoints: ["Fiery Kick", "Protein Packed", "No Artificial Colors"]
   },
   { 
     id: "p-tomato-sheet", 
@@ -52,7 +56,8 @@ export const products: Product[] = [
     category: 'Rice Sheet',
     desc: "Tangy spanish tomato seasoning on fragile rice sheets.", 
     image: tomatoImg,
-    color: "#FF6347" // Tomato
+    color: "#FF6347", // Tomato
+    sellingPoints: ["Ultra Thin", "Air Fried", "100% Vegan"]
   },
   { 
     id: "p-salt-sheet", 
@@ -61,7 +66,8 @@ export const products: Product[] = [
     category: 'Rice Sheet',
     desc: "Paper-thin rice crisps, lightly salted. Light as air.", 
     image: saltImg,
-    color: "#E0FFFF" // LightCyan
+    color: "#E0FFFF", // LightCyan
+    sellingPoints: ["Only 3 Ingredients", "Light Snacking", "Low Calorie"]
   },
   { 
     id: "p-cheese-pop", 
@@ -70,7 +76,8 @@ export const products: Product[] = [
     category: 'Popcorn',
     desc: "Bold cheddar cheese flavor on fluffy popcorn.", 
     image: cheeseImg,
-    color: "#FFA500" // Orange
+    color: "#FFA500", // Orange
+    sellingPoints: ["Real Cheddar", "Movie Theater Style", "Non-GMO Corn"]
   },
   { 
     id: "p-caramel-pop", 
@@ -79,7 +86,8 @@ export const products: Product[] = [
     category: 'Popcorn',
     desc: "Crunchy caramel-coated popcorn with a hint of salt.", 
     image: caramelImg,
-    color: "#D2691E" // Chocolate
+    color: "#D2691E", // Chocolate
+    sellingPoints: ["Handcrafted Caramel", "Sweet & Salty", "Preservative Free"]
   },
   { 
     id: "p-butter-pop", 
@@ -88,6 +96,7 @@ export const products: Product[] = [
     category: 'Popcorn',
     desc: "Gourmet popped corn draped in rich, golden butter.", 
     image: butterImg,
-    color: "#FFD700" // Gold
+    color: "#FFD700", // Gold
+    sellingPoints: ["Farm Fresh Butter", "Classic Taste", "Whole Grain"]
   }
 ];
