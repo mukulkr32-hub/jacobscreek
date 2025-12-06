@@ -1,53 +1,24 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useCart } from "@/lib/cart-context";
 import { useUser } from "@/lib/user-context";
 import { products } from "@/lib/products";
-import { ArrowLeft, CreditCard, MapPin, User, Mail, Phone, Loader2 } from "lucide-react";
+import { ArrowLeft, Package, MapPin, User, Mail, Phone, Loader2 } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 
-declare global {
-  interface Window {
-    Razorpay: any;
-  }
-}
-
 export default function Checkout() {
   const { cart, clearCart } = useCart();
   const { user } = useUser();
   const [, setLocation] = useLocation();
   const [isLoading, setIsLoading] = useState(false);
-  const [razorpayLoaded, setRazorpayLoaded] = useState(false);
-  const [razorpayKeyId, setRazorpayKeyId] = useState<string | null>(null);
   
   const [name, setName] = useState(user?.name || "");
   const [email, setEmail] = useState(user?.email || "");
   const [phone, setPhone] = useState(user?.phone || "");
   const [address, setAddress] = useState("");
-
-  useEffect(() => {
-    const script = document.createElement("script");
-    script.src = "https://checkout.razorpay.com/v1/checkout.js";
-    script.async = true;
-    script.onload = () => setRazorpayLoaded(true);
-    document.body.appendChild(script);
-
-    fetch("/api/razorpay/config")
-      .then(res => res.json())
-      .then(data => {
-        if (data.keyId) {
-          setRazorpayKeyId(data.keyId);
-        }
-      })
-      .catch(err => console.error("Failed to load Razorpay config:", err));
-
-    return () => {
-      document.body.removeChild(script);
-    };
-  }, []);
 
   const cartItems = Object.entries(cart).map(([id, qty]) => {
     const product = products.find(p => p.id === id);
@@ -69,98 +40,44 @@ export default function Checkout() {
     );
   }
 
-  const handleCheckout = async () => {
-    if (!name || !email || !address) {
+  const handlePlaceOrder = async () => {
+    if (!name || !email || !address || !phone) {
       toast.error("Please fill in all required fields");
-      return;
-    }
-
-    if (!razorpayLoaded || !razorpayKeyId) {
-      toast.error("Payment system is loading. Please try again.");
       return;
     }
 
     setIsLoading(true);
     try {
-      const response = await fetch("/api/checkout/create-order", {
+      const response = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          items: cartItems.map(item => ({
-            id: item.id,
-            name: item.name,
-            price: item.price,
-            quantity: item.quantity,
-            image: item.image,
-          })),
           customerName: name,
           customerEmail: email,
           customerPhone: phone,
           shippingAddress: address,
+          items: cartItems.map(item => ({
+            id: item.id,
+            name: item.name,
+            price: item.price,
+            qty: item.quantity,
+          })),
+          totalAmount: total,
+          status: "pending",
         }),
       });
 
       const data = await response.json();
 
-      if (data.error) {
-        toast.error(data.error);
-        setIsLoading(false);
-        return;
+      if (data.id) {
+        clearCart();
+        setLocation(`/checkout/success?order_id=${data.id}`);
+      } else {
+        toast.error(data.error || "Failed to place order");
       }
-
-      const options = {
-        key: razorpayKeyId,
-        amount: data.amount,
-        currency: data.currency,
-        name: "Maeri",
-        description: "Premium Homemade Snacks",
-        order_id: data.orderId,
-        handler: async function (response: any) {
-          try {
-            const verifyRes = await fetch("/api/checkout/verify-payment", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                razorpay_order_id: response.razorpay_order_id,
-                razorpay_payment_id: response.razorpay_payment_id,
-                razorpay_signature: response.razorpay_signature,
-              }),
-            });
-
-            const verifyData = await verifyRes.json();
-
-            if (verifyData.success) {
-              clearCart();
-              setLocation(`/checkout/success?order_id=${response.razorpay_order_id}`);
-            } else {
-              toast.error(verifyData.error || "Payment verification failed");
-            }
-          } catch (err) {
-            toast.error("Payment verification failed. Please contact support.");
-          }
-        },
-        prefill: {
-          name: name,
-          email: email,
-          contact: phone,
-        },
-        notes: {
-          address: address,
-        },
-        theme: {
-          color: "#FF5722",
-        },
-        modal: {
-          ondismiss: function() {
-            setIsLoading(false);
-          }
-        }
-      };
-
-      const razorpay = new window.Razorpay(options);
-      razorpay.open();
     } catch (error) {
       toast.error("Something went wrong. Please try again.");
+    } finally {
       setIsLoading(false);
     }
   };
@@ -214,7 +131,7 @@ export default function Checkout() {
                 </div>
 
                 <div>
-                  <Label className="text-white/70">Phone</Label>
+                  <Label className="text-white/70">Phone *</Label>
                   <div className="relative mt-1">
                     <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30 w-4 h-4" />
                     <Input
@@ -282,27 +199,37 @@ export default function Checkout() {
                 </div>
               </div>
 
+              <div className="bg-primary/10 border border-primary/20 rounded-lg p-4 mb-4">
+                <div className="flex items-center gap-3">
+                  <Package className="w-6 h-6 text-primary" />
+                  <div>
+                    <p className="text-white font-semibold">Cash on Delivery</p>
+                    <p className="text-white/60 text-sm">Pay when you receive your order</p>
+                  </div>
+                </div>
+              </div>
+
               <Button
-                onClick={handleCheckout}
-                disabled={isLoading || !name || !email || !address || !razorpayLoaded}
+                onClick={handlePlaceOrder}
+                disabled={isLoading || !name || !email || !address || !phone}
                 className="w-full bg-primary text-black font-bold h-12 text-lg hover:bg-primary/90 disabled:opacity-50"
-                data-testid="button-pay-now"
+                data-testid="button-place-order"
               >
                 {isLoading ? (
                   <>
                     <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                    Processing...
+                    Placing Order...
                   </>
                 ) : (
                   <>
-                    <CreditCard className="w-5 h-5 mr-2" />
-                    Pay ₹{total}
+                    <Package className="w-5 h-5 mr-2" />
+                    Place Order - ₹{total}
                   </>
                 )}
               </Button>
 
               <p className="text-white/40 text-xs text-center mt-4">
-                Pay securely with UPI, Cards, Netbanking & more
+                You'll receive an order confirmation email
               </p>
             </div>
           </div>

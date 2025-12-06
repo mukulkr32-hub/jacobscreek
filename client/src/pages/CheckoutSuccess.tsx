@@ -13,11 +13,13 @@ export default function CheckoutSuccess() {
     const orderId = searchParams.get("order_id");
 
     if (orderId) {
-      fetch(`/api/checkout/order/${orderId}`)
+      fetch(`/api/orders/${orderId}`)
         .then(res => res.json())
         .then(data => {
-          if (data.order) {
-            setOrderDetails(data.order);
+          if (data.id) {
+            setOrderDetails(data);
+          } else if (data.error) {
+            setError(data.error);
           } else {
             setError("Order not found");
           }
@@ -69,7 +71,7 @@ export default function CheckoutSuccess() {
           <CheckCircle className="w-10 h-10 text-green-500" />
         </div>
         
-        <h1 className="text-3xl font-bold text-white mb-2">Order Confirmed!</h1>
+        <h1 className="text-3xl font-bold text-white mb-2">Order Placed!</h1>
         <p className="text-white/60 mb-8">
           Thank you for your order. We've sent a confirmation email to {orderDetails?.customerEmail}.
         </p>
@@ -87,12 +89,22 @@ export default function CheckoutSuccess() {
                 <span className="text-primary font-bold">₹{orderDetails.totalAmount}</span>
               </div>
               <div className="flex justify-between">
+                <span className="text-white/60">Payment</span>
+                <span className="text-white">Cash on Delivery</span>
+              </div>
+              <div className="flex justify-between">
                 <span className="text-white/60">Status</span>
-                <span className="text-green-400 capitalize">{orderDetails.status}</span>
+                <span className="text-yellow-400 capitalize">{orderDetails.status}</span>
               </div>
             </div>
           </div>
         )}
+
+        <div className="bg-primary/10 border border-primary/20 rounded-lg p-4 mb-6">
+          <p className="text-white/80 text-sm">
+            Pay <strong className="text-primary">₹{orderDetails?.totalAmount}</strong> when you receive your order. Our delivery partner will contact you soon!
+          </p>
+        </div>
 
         <div className="space-y-3">
           <Link href="/shop">
