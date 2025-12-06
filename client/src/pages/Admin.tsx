@@ -384,6 +384,61 @@ function ProductsView({ products, setProducts }: { products: Product[], setProdu
   const [isEditing, setIsEditing] = useState<string | null>(null);
   const [editForm, setEditForm] = useState<Partial<Product>>({});
   const [isSeeding, setIsSeeding] = useState(false);
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [isAdding, setIsAdding] = useState(false);
+  const [newProduct, setNewProduct] = useState({
+    name: "",
+    price: 0,
+    desc: "",
+    category: "Makhana",
+    image: "",
+    color: "#FF5722",
+    sellingPoints: [""]
+  });
+
+  const handleAddProduct = async () => {
+    if (!newProduct.name || !newProduct.price || !newProduct.desc || !newProduct.image) {
+      toast.error("Please fill in all required fields");
+      return;
+    }
+    
+    setIsAdding(true);
+    try {
+      const productData = {
+        ...newProduct,
+        sellingPoints: newProduct.sellingPoints.filter(sp => sp.trim() !== "")
+      };
+      
+      const res = await fetch("/api/products", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(productData)
+      });
+      
+      if (res.ok) {
+        const created = await res.json();
+        setProducts([...products, created]);
+        setShowAddModal(false);
+        setNewProduct({
+          name: "",
+          price: 0,
+          desc: "",
+          category: "Makhana",
+          image: "",
+          color: "#FF5722",
+          sellingPoints: [""]
+        });
+        toast.success("Product added successfully!");
+      } else {
+        const error = await res.json();
+        toast.error(error.error || "Failed to add product");
+      }
+    } catch (error) {
+      toast.error("Failed to add product");
+    } finally {
+      setIsAdding(false);
+    }
+  };
 
   const handleDelete = async (id: string) => {
     if (confirm("Are you sure you want to delete this product?")) {
@@ -463,8 +518,187 @@ function ProductsView({ products, setProducts }: { products: Product[], setProdu
               Seed Products
             </button>
           )}
+          <button 
+            onClick={() => setShowAddModal(true)}
+            className="px-4 py-2 bg-primary text-black rounded-lg text-sm font-bold hover:bg-primary/90 transition-colors flex items-center gap-2"
+            data-testid="button-add-product"
+          >
+            <Plus size={16} />
+            Add Product
+          </button>
         </div>
       </div>
+
+      <AnimatePresence>
+        {showAddModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+            onClick={() => setShowAddModal(false)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              className="bg-[#111] border border-white/10 rounded-3xl p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto"
+              onClick={e => e.stopPropagation()}
+            >
+              <div className="flex justify-between items-center mb-6">
+                <h2 className="text-xl font-bold">Add New Product</h2>
+                <button 
+                  onClick={() => setShowAddModal(false)}
+                  className="p-2 hover:bg-white/10 rounded-lg transition-colors"
+                >
+                  <X size={20} />
+                </button>
+              </div>
+
+              <div className="space-y-4">
+                <div>
+                  <Label className="text-white/70 mb-2 block">Product Name *</Label>
+                  <Input
+                    value={newProduct.name}
+                    onChange={e => setNewProduct({...newProduct, name: e.target.value})}
+                    placeholder="e.g., Makhana — Velvet Yogurt"
+                    className="bg-black border-white/20"
+                    data-testid="input-product-name"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label className="text-white/70 mb-2 block">Price (₹) *</Label>
+                    <Input
+                      type="number"
+                      value={newProduct.price || ""}
+                      onChange={e => setNewProduct({...newProduct, price: Number(e.target.value)})}
+                      placeholder="0"
+                      className="bg-black border-white/20"
+                      data-testid="input-product-price"
+                    />
+                  </div>
+                  <div>
+                    <Label className="text-white/70 mb-2 block">Category *</Label>
+                    <select
+                      value={newProduct.category}
+                      onChange={e => setNewProduct({...newProduct, category: e.target.value})}
+                      className="w-full h-10 px-3 bg-black border border-white/20 rounded-md text-white"
+                      data-testid="select-product-category"
+                    >
+                      <option value="Makhana">Makhana</option>
+                      <option value="Rice Sheet">Rice Sheet</option>
+                      <option value="Popcorn">Popcorn</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <Label className="text-white/70 mb-2 block">Description *</Label>
+                  <textarea
+                    value={newProduct.desc}
+                    onChange={e => setNewProduct({...newProduct, desc: e.target.value})}
+                    placeholder="Describe the product..."
+                    rows={3}
+                    className="w-full px-3 py-2 bg-black border border-white/20 rounded-md text-white placeholder:text-white/30 resize-none"
+                    data-testid="input-product-desc"
+                  />
+                </div>
+
+                <div>
+                  <Label className="text-white/70 mb-2 block">Product Image *</Label>
+                  <ObjectUploader
+                    currentImage={newProduct.image}
+                    onUploadComplete={(imagePath) => setNewProduct({...newProduct, image: imagePath})}
+                  />
+                </div>
+
+                <div>
+                  <Label className="text-white/70 mb-2 block">Accent Color</Label>
+                  <div className="flex items-center gap-3">
+                    <input
+                      type="color"
+                      value={newProduct.color}
+                      onChange={e => setNewProduct({...newProduct, color: e.target.value})}
+                      className="w-10 h-10 rounded cursor-pointer border-0"
+                      data-testid="input-product-color"
+                    />
+                    <Input
+                      value={newProduct.color}
+                      onChange={e => setNewProduct({...newProduct, color: e.target.value})}
+                      placeholder="#FF5722"
+                      className="bg-black border-white/20 flex-1"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <Label className="text-white/70 mb-2 block">Selling Points</Label>
+                  {newProduct.sellingPoints.map((point, index) => (
+                    <div key={index} className="flex gap-2 mb-2">
+                      <Input
+                        value={point}
+                        onChange={e => {
+                          const updated = [...newProduct.sellingPoints];
+                          updated[index] = e.target.value;
+                          setNewProduct({...newProduct, sellingPoints: updated});
+                        }}
+                        placeholder={`Selling point ${index + 1}`}
+                        className="bg-black border-white/20"
+                        data-testid={`input-selling-point-${index}`}
+                      />
+                      {newProduct.sellingPoints.length > 1 && (
+                        <button
+                          onClick={() => {
+                            const updated = newProduct.sellingPoints.filter((_, i) => i !== index);
+                            setNewProduct({...newProduct, sellingPoints: updated});
+                          }}
+                          className="p-2 hover:bg-red-500/20 text-white/60 hover:text-red-500 rounded-lg transition-colors"
+                        >
+                          <X size={16} />
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                  <button
+                    onClick={() => setNewProduct({...newProduct, sellingPoints: [...newProduct.sellingPoints, ""]})}
+                    className="text-sm text-primary hover:text-primary/80 flex items-center gap-1"
+                    data-testid="button-add-selling-point"
+                  >
+                    <Plus size={14} /> Add another selling point
+                  </button>
+                </div>
+
+                <div className="flex gap-3 pt-4">
+                  <Button
+                    onClick={() => setShowAddModal(false)}
+                    variant="outline"
+                    className="flex-1 border-white/20 hover:bg-white/10"
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    onClick={handleAddProduct}
+                    disabled={isAdding}
+                    className="flex-1 bg-primary text-black font-bold hover:bg-primary/90"
+                    data-testid="button-submit-product"
+                  >
+                    {isAdding ? (
+                      <div className="flex items-center gap-2">
+                        <RefreshCw size={16} className="animate-spin" />
+                        Adding...
+                      </div>
+                    ) : (
+                      "Add Product"
+                    )}
+                  </Button>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <div className="bg-[#111] border border-white/5 rounded-3xl overflow-hidden">
         <table className="w-full text-left text-sm">
