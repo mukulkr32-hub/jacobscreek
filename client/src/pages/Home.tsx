@@ -1,7 +1,7 @@
 import { motion, useScroll, useTransform } from "framer-motion";
 import { products } from "@/lib/products";
 import { ProductCard3D } from "@/components/ProductCard3D";
-import mascotFlying from "@assets/generated_images/flying_makhana_mascot_with_floating_cloak_on_black.png";
+import mascotFlying from "@assets/generated_images/textured_makhana_mascot_with_cloak_on_black.png";
 import { ArrowRight, Star } from "lucide-react";
 import { Link } from "wouter";
 import { useState, useEffect } from "react";
