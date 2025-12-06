@@ -12,6 +12,7 @@ import Shop from "@/pages/Shop";
 import Cart from "@/pages/Cart";
 import Checkout from "@/pages/Checkout";
 import CheckoutSuccess from "@/pages/CheckoutSuccess";
+import CheckoutFailure from "@/pages/CheckoutFailure";
 import ProductDetail from "@/pages/ProductDetail";
 import Admin from "@/pages/Admin";
 import Account from "@/pages/Account";
@@ -34,6 +35,7 @@ function Router() {
             <Route path="/cart" component={Cart} />
             <Route path="/checkout" component={Checkout} />
             <Route path="/checkout/success" component={CheckoutSuccess} />
+            <Route path="/checkout/failure" component={CheckoutFailure} />
             <Route path="/product/:id" component={ProductDetail} />
             <Route component={NotFound} />
           </Switch>

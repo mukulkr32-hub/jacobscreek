@@ -5,7 +5,7 @@ import { generateOtp, sendOtpEmail, sendOrderConfirmation } from "./email";
 import { insertUserSchema, insertProductSchema, insertOrderSchema } from "@shared/schema";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
-import { getRazorpayClient, getRazorpayKeyId, verifyPaymentSignature } from "./razorpayClient";
+import { getPayUConfig, generatePayUHash, verifyPayUResponse } from "./payuClient";
 
 const ADMIN_EMAIL = "admin@maeri.in";
 const ADMIN_PASSWORD = "AMP@2025AMP";
@@ -356,17 +356,74 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/razorpay/config", async (req, res) => {
+  app.post("/api/checkout/cod", async (req, res) => {
     try {
-      const keyId = getRazorpayKeyId();
-      res.json({ keyId });
-    } catch (error) {
-      console.error("Get Razorpay config error:", error);
-      res.status(500).json({ error: "Razorpay not configured. Please add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET." });
+      const { items, customerEmail, customerName, customerPhone, shippingAddress } = req.body;
+      
+      if (!items || !Array.isArray(items) || items.length === 0) {
+        return res.status(400).json({ error: "Cart items are required" });
+      }
+
+      if (!customerEmail || !customerName || !customerPhone || !shippingAddress) {
+        return res.status(400).json({ error: "All customer details are required" });
+      }
+
+      const allProducts = await storage.getProducts();
+      
+      const validatedItems: { id: string; name: string; price: number; qty: number }[] = [];
+      for (const item of items) {
+        const product = allProducts.find((p: any) => p.id === item.id);
+        if (!product) {
+          return res.status(400).json({ error: `Product ${item.id} not found` });
+        }
+        validatedItems.push({
+          id: product.id,
+          name: product.name,
+          price: product.price,
+          qty: item.quantity,
+        });
+      }
+
+      const total = validatedItems.reduce((sum, item) => sum + (item.price * item.qty), 0);
+
+      const order = await storage.createOrder({
+        customerName,
+        customerEmail,
+        customerPhone,
+        shippingAddress,
+        items: validatedItems,
+        totalAmount: total,
+        status: 'confirmed',
+      });
+
+      await sendOrderConfirmation(order.customerEmail, order);
+
+      res.json({ 
+        success: true,
+        orderId: order.id,
+        total: order.totalAmount,
+      });
+    } catch (error: any) {
+      console.error("COD checkout error:", error);
+      res.status(500).json({ error: error.message || "Failed to place order" });
     }
   });
 
-  app.post("/api/checkout/create-order", async (req, res) => {
+  app.get("/api/payu/config", async (req, res) => {
+    try {
+      const config = getPayUConfig();
+      res.json({ 
+        merchantKey: config.merchantKey,
+        baseUrl: config.baseUrl,
+        isProduction: config.isProduction,
+      });
+    } catch (error) {
+      console.error("Get PayU config error:", error);
+      res.status(500).json({ error: "PayU not configured. Please add PAYU_MERCHANT_KEY and PAYU_MERCHANT_SALT." });
+    }
+  });
+
+  app.post("/api/checkout/create-payu-order", async (req, res) => {
     try {
       const { items, customerEmail, customerName, customerPhone, shippingAddress } = req.body;
       
@@ -396,19 +453,7 @@ export async function registerRoutes(
       }
 
       const total = validatedItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-
-      const razorpay = getRazorpayClient();
-      const razorpayOrder = await razorpay.orders.create({
-        amount: total * 100,
-        currency: "INR",
-        receipt: `order_${Date.now()}`,
-        notes: {
-          customerName,
-          customerEmail,
-          customerPhone: customerPhone || '',
-          shippingAddress,
-        },
-      });
+      const txnid = `TXN${Date.now()}`;
 
       const order = await storage.createOrder({
         customerName,
@@ -418,71 +463,92 @@ export async function registerRoutes(
         items: validatedItems.map((i) => ({ id: i.id, name: i.name, qty: i.quantity, price: i.price })),
         totalAmount: total,
         status: 'pending',
-        razorpayOrderId: razorpayOrder.id,
+        razorpayOrderId: txnid,
       });
 
+      const config = getPayUConfig();
+      const productinfo = `Order ${order.id}`;
+      
+      const hash = generatePayUHash({
+        txnid,
+        amount: total.toFixed(2),
+        productinfo,
+        firstname: customerName.split(' ')[0],
+        email: customerEmail,
+        udf1: order.id,
+      });
+
+      const baseUrl = `https://${process.env.REPLIT_DOMAINS?.split(',')[0]}`;
+
       res.json({ 
-        orderId: razorpayOrder.id,
-        amount: razorpayOrder.amount,
-        currency: razorpayOrder.currency,
-        dbOrderId: order.id,
+        txnid,
+        amount: total.toFixed(2),
+        productinfo,
+        firstname: customerName.split(' ')[0],
+        email: customerEmail,
+        phone: customerPhone || '',
+        surl: `${baseUrl}/api/payu/success`,
+        furl: `${baseUrl}/api/payu/failure`,
+        hash,
+        key: config.merchantKey,
+        payuUrl: config.baseUrl,
+        orderId: order.id,
+        udf1: order.id,
       });
     } catch (error: any) {
-      console.error("Create checkout order error:", error);
+      console.error("Create PayU order error:", error);
       res.status(500).json({ error: error.message || "Failed to create order" });
     }
   });
 
-  app.post("/api/checkout/verify-payment", async (req, res) => {
+  app.post("/api/payu/success", async (req, res) => {
     try {
-      const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
+      const { txnid, amount, productinfo, firstname, email, status, hash, udf1, additionalCharges } = req.body;
       
-      if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
-        return res.status(400).json({ error: "Payment verification details are required" });
-      }
+      const isValid = verifyPayUResponse({
+        txnid,
+        amount,
+        productinfo,
+        firstname,
+        email,
+        status,
+        hash,
+        udf1,
+        additionalCharges,
+      });
 
-      const isValid = verifyPaymentSignature(razorpay_order_id, razorpay_payment_id, razorpay_signature);
-      
       if (!isValid) {
-        return res.status(400).json({ error: "Invalid payment signature" });
+        console.error("Invalid PayU hash");
+        return res.redirect(`/checkout/failure?reason=invalid_signature`);
       }
 
-      const order = await storage.getOrderByRazorpayOrderId(razorpay_order_id);
-      
-      if (!order) {
-        return res.status(404).json({ error: "Order not found" });
+      if (status === 'success') {
+        const orderId = udf1;
+        const order = await storage.getOrder(orderId);
+        
+        if (order && order.status !== 'confirmed') {
+          await storage.updateOrderPayment(orderId, txnid, 'confirmed');
+          await sendOrderConfirmation(order.customerEmail, order);
+        }
+        
+        return res.redirect(`/checkout/success?order_id=${orderId}`);
+      } else {
+        return res.redirect(`/checkout/failure?reason=payment_failed`);
       }
-
-      if (order.status === 'confirmed') {
-        return res.json({ success: true, order, message: "Payment already verified" });
-      }
-
-      const updatedOrder = await storage.updateOrderPayment(order.id, razorpay_payment_id, 'confirmed');
-      
-      if (updatedOrder) {
-        await sendOrderConfirmation(updatedOrder.customerEmail, updatedOrder);
-      }
-      
-      res.json({ success: true, order: updatedOrder });
     } catch (error: any) {
-      console.error("Verify payment error:", error);
-      res.status(500).json({ error: error.message || "Failed to verify payment" });
+      console.error("PayU success callback error:", error);
+      res.redirect(`/checkout/failure?reason=error`);
     }
   });
 
-  app.get("/api/checkout/order/:orderId", async (req, res) => {
+  app.post("/api/payu/failure", async (req, res) => {
     try {
-      const { orderId } = req.params;
-      const order = await storage.getOrderByRazorpayOrderId(orderId);
-      
-      if (!order) {
-        return res.status(404).json({ error: "Order not found" });
-      }
-      
-      res.json({ order });
+      const { udf1, error_Message } = req.body;
+      console.log("PayU payment failed:", error_Message);
+      res.redirect(`/checkout/failure?reason=${encodeURIComponent(error_Message || 'payment_failed')}`);
     } catch (error: any) {
-      console.error("Get order error:", error);
-      res.status(500).json({ error: error.message || "Failed to get order" });
+      console.error("PayU failure callback error:", error);
+      res.redirect(`/checkout/failure?reason=error`);
     }
   });
 

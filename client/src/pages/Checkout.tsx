@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useCart } from "@/lib/cart-context";
 import { useUser } from "@/lib/user-context";
 import { products } from "@/lib/products";
-import { ArrowLeft, Package, MapPin, User, Mail, Phone, Loader2 } from "lucide-react";
+import { ArrowLeft, Truck, MapPin, User, Mail, Phone, Loader2 } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -40,7 +40,7 @@ export default function Checkout() {
     );
   }
 
-  const handlePlaceOrder = async () => {
+  const handleCheckout = async () => {
     if (!name || !email || !address || !phone) {
       toast.error("Please fill in all required fields");
       return;
@@ -48,36 +48,37 @@ export default function Checkout() {
 
     setIsLoading(true);
     try {
-      const response = await fetch("/api/orders", {
+      const response = await fetch("/api/checkout/cod", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          customerName: name,
-          customerEmail: email,
-          customerPhone: phone,
-          shippingAddress: address,
           items: cartItems.map(item => ({
             id: item.id,
             name: item.name,
             price: item.price,
-            qty: item.quantity,
+            quantity: item.quantity,
           })),
-          totalAmount: total,
-          status: "pending",
+          customerName: name,
+          customerEmail: email,
+          customerPhone: phone,
+          shippingAddress: address,
         }),
       });
 
       const data = await response.json();
 
-      if (data.id) {
+      if (data.error) {
+        toast.error(data.error);
+        setIsLoading(false);
+        return;
+      }
+
+      if (data.success && data.orderId) {
         clearCart();
-        setLocation(`/checkout/success?order_id=${data.id}`);
-      } else {
-        toast.error(data.error || "Failed to place order");
+        setLocation(`/checkout/success?order_id=${data.orderId}`);
       }
     } catch (error) {
       toast.error("Something went wrong. Please try again.");
-    } finally {
       setIsLoading(false);
     }
   };
@@ -200,17 +201,17 @@ export default function Checkout() {
               </div>
 
               <div className="bg-primary/10 border border-primary/20 rounded-lg p-4 mb-4">
-                <div className="flex items-center gap-3">
-                  <Package className="w-6 h-6 text-primary" />
-                  <div>
-                    <p className="text-white font-semibold">Cash on Delivery</p>
-                    <p className="text-white/60 text-sm">Pay when you receive your order</p>
-                  </div>
+                <div className="flex items-center gap-2 text-primary font-bold mb-1">
+                  <Truck className="w-4 h-4" />
+                  Cash on Delivery
                 </div>
+                <p className="text-white/60 text-sm">
+                  Pay when you receive your order. No advance payment required.
+                </p>
               </div>
 
               <Button
-                onClick={handlePlaceOrder}
+                onClick={handleCheckout}
                 disabled={isLoading || !name || !email || !address || !phone}
                 className="w-full bg-primary text-black font-bold h-12 text-lg hover:bg-primary/90 disabled:opacity-50"
                 data-testid="button-place-order"
@@ -222,14 +223,14 @@ export default function Checkout() {
                   </>
                 ) : (
                   <>
-                    <Package className="w-5 h-5 mr-2" />
-                    Place Order - ₹{total}
+                    <Truck className="w-5 h-5 mr-2" />
+                    Place Order — ₹{total}
                   </>
                 )}
               </Button>
 
               <p className="text-white/40 text-xs text-center mt-4">
-                You'll receive an order confirmation email
+                Pay ₹{total} when you receive your order
               </p>
             </div>
           </div>
