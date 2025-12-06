@@ -27,7 +27,7 @@ export default function Admin() {
       <aside className="w-64 border-r border-white/10 flex flex-col bg-[#050505]">
         <div className="p-6 flex items-center gap-3">
           <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center font-bold text-black text-xl">M</div>
-          <span className="font-bold text-xl tracking-tight">Maeri Admin</span>
+          <span className="font-bold text-xl tracking-tight">Maeri Dashboard</span>
         </div>
 
         <nav className="flex-1 px-4 py-4 space-y-2">
@@ -58,10 +58,10 @@ export default function Admin() {
         </nav>
 
         <div className="p-4 border-t border-white/10 space-y-2">
-          <SidebarItem icon={<Settings size={20} />} label="Settings" />
+          <SidebarItem icon={<Settings size={20} />} label="Account" />
           <Link href="/" className="flex items-center gap-3 px-4 py-3 text-white/60 hover:text-white hover:bg-white/5 rounded-xl transition-colors w-full cursor-pointer">
               <LogOut size={20} />
-              <span>Exit to Store</span>
+              <span>Exit</span>
           </Link>
         </div>
       </aside>

@@ -44,7 +44,7 @@ export function Footer() {
             <p>Handcrafted in India</p>
             <Link href="/admin">
               <a className="font-bold text-primary hover:text-white transition-colors uppercase tracking-widest text-xs border border-primary/30 px-3 py-1 rounded-full hover:bg-primary hover:border-primary">
-                Admin Login
+                Login
               </a>
             </Link>
           </div>
