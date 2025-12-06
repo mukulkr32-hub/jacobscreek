@@ -4,6 +4,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { CartProvider } from "@/lib/cart-context";
+import { UserProvider } from "@/lib/user-context";
 import { Layout } from "@/components/Layout";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/Home";
@@ -41,14 +42,16 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <CartProvider>
-        <TooltipProvider>
-          <Toaster position="top-center" theme="dark" toastOptions={{
-            style: { zIndex: 99999 }
-          }} />
-          <Router />
-        </TooltipProvider>
-      </CartProvider>
+      <UserProvider>
+        <CartProvider>
+          <TooltipProvider>
+            <Toaster position="top-center" theme="dark" toastOptions={{
+              style: { zIndex: 99999 }
+            }} />
+            <Router />
+          </TooltipProvider>
+        </CartProvider>
+      </UserProvider>
     </QueryClientProvider>
   );
 }

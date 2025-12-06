@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link } from "wouter";
+import { useState, useEffect } from "react";
+import { Link, useLocation } from "wouter";
 import { 
   Mail, 
   Lock, 
@@ -8,17 +8,23 @@ import {
   Eye, 
   EyeOff,
   ArrowLeft,
-  CheckCircle
+  CheckCircle,
+  LogOut,
+  ShoppingBag,
+  Package
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
+import { useUser } from "@/lib/user-context";
 
 type Step = "login" | "signup" | "otp" | "password";
 
 export default function Account() {
+  const { user, setUser, logout, isLoggedIn } = useUser();
+  const [, setLocation] = useLocation();
   const [step, setStep] = useState<Step>("login");
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -28,6 +34,57 @@ export default function Account() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
+
+  if (isLoggedIn && user) {
+    return (
+      <div className="min-h-screen w-full bg-black flex items-center justify-center relative overflow-hidden p-4">
+        <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-20" />
+        <div className="absolute top-[-20%] right-[-10%] w-[600px] h-[600px] bg-primary/10 rounded-full blur-[120px]" />
+        <div className="absolute bottom-[-20%] left-[-10%] w-[500px] h-[500px] bg-orange-600/10 rounded-full blur-[100px]" />
+
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="w-full max-w-md z-10"
+        >
+          <div className="bg-[#0a0a0a] border border-white/10 rounded-3xl p-8 shadow-[0_0_50px_rgba(0,0,0,0.5)] backdrop-blur-xl">
+            <div className="text-center mb-8">
+              <div className="w-16 h-16 bg-primary rounded-full flex items-center justify-center font-bold text-black text-2xl mx-auto mb-4 shadow-[0_0_20px_rgba(255,87,34,0.3)]">
+                {user.name.charAt(0).toUpperCase()}
+              </div>
+              <h1 className="text-2xl font-bold text-white mb-1">Welcome, {user.name}!</h1>
+              <p className="text-white/40 text-sm">{user.email}</p>
+            </div>
+
+            <div className="space-y-3">
+              <Link href="/shop">
+                <button className="w-full flex items-center gap-3 p-4 bg-white/5 hover:bg-white/10 rounded-xl transition-colors text-left">
+                  <ShoppingBag className="w-5 h-5 text-primary" />
+                  <span className="text-white font-medium">Continue Shopping</span>
+                </button>
+              </Link>
+              
+              <button 
+                onClick={() => { logout(); toast.success("Logged out successfully"); }}
+                className="w-full flex items-center gap-3 p-4 bg-white/5 hover:bg-red-500/20 rounded-xl transition-colors text-left"
+                data-testid="button-logout"
+              >
+                <LogOut className="w-5 h-5 text-red-400" />
+                <span className="text-white font-medium">Sign Out</span>
+              </button>
+            </div>
+          </div>
+          
+          <div className="text-center mt-6 text-white/20 text-xs">
+            <Link href="/" className="hover:text-white transition-colors flex items-center justify-center gap-2 cursor-pointer">
+              ← Back to Store
+            </Link>
+          </div>
+        </motion.div>
+      </div>
+    );
+  }
 
   const handleSendOtp = async () => {
     if (!email) {
@@ -105,8 +162,8 @@ export default function Account() {
       
       if (res.ok && data.success) {
         toast.success("Account created successfully!");
-        localStorage.setItem("user", JSON.stringify(data.user));
-        window.location.href = "/";
+        setUser(data.user);
+        setLocation("/");
       } else {
         toast.error(data.error || "Registration failed");
       }
@@ -137,8 +194,8 @@ export default function Account() {
       
       if (res.ok && data.success) {
         toast.success("Welcome back!");
-        localStorage.setItem("user", JSON.stringify(data.user));
-        window.location.href = "/";
+        setUser(data.user);
+        setLocation("/");
       } else {
         toast.error(data.error || "Invalid credentials");
       }
@@ -173,12 +230,12 @@ export default function Account() {
 
               <form onSubmit={handleLogin} className="space-y-5">
                 <div className="space-y-2">
-                  <Label className="text-white/70">Email</Label>
+                  <Label className="text-white/70">Email / Mobile</Label>
                   <div className="relative">
                     <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30 w-4 h-4" />
                     <Input 
-                      type="email"
-                      placeholder="you@example.com" 
+                      type="text"
+                      placeholder="you@example.com or 9876543210" 
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       className="pl-10 bg-white/5 border-white/10 text-white placeholder:text-white/20 focus:border-primary/50 focus:ring-primary/20" 
@@ -261,12 +318,12 @@ export default function Account() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-white/70">Email</Label>
+                  <Label className="text-white/70">Email / Mobile</Label>
                   <div className="relative">
                     <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30 w-4 h-4" />
                     <Input 
-                      type="email"
-                      placeholder="you@example.com" 
+                      type="text"
+                      placeholder="you@example.com or 9876543210" 
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       className="pl-10 bg-white/5 border-white/10 text-white placeholder:text-white/20 focus:border-primary/50 focus:ring-primary/20" 
