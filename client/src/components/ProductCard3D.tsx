@@ -4,11 +4,17 @@ import { Product } from "@/lib/products";
 import { Plus, ShoppingBag } from "lucide-react";
 import { Link } from "wouter";
 
-export function ProductCard3D({ product }: { product: Product }) {
+export function ProductCard3D({ product, index = 0 }: { product: Product, index?: number }) {
   const { addToCart } = useCart();
 
   return (
-    <div className="group relative h-[420px] w-full perspective-1000">
+    <motion.div 
+      initial={{ opacity: 0, y: 50 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.5, delay: index * 0.1 }}
+      className="group relative h-[420px] w-full perspective-1000"
+    >
       <div className="relative h-full w-full transition-all duration-500 transform-style-3d group-hover:rotate-y-12">
         {/* Card Base */}
         <div className="absolute inset-0 bg-card rounded-[2rem] border border-white/5 overflow-hidden shadow-2xl">

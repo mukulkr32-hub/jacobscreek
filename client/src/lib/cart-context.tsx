@@ -26,13 +26,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
       [product.id]: (prev[product.id] || 0) + 1,
     }));
     
-    // Show toast notification (mimicking the user's raw JS implementation but using Sonner)
-    toast.success(`${product.name} added`, {
+    // Show toast notification
+    toast.success(`${product.name} added to stash!`, {
       style: {
-        background: '#6a8f68',
+        background: '#FF5722', // Primary Orange
         color: '#fff',
-        border: 'none',
-      }
+        border: '1px solid rgba(255,255,255,0.1)',
+        fontWeight: 'bold',
+      },
+      description: "Check your haul in the cart.",
     });
   };
 

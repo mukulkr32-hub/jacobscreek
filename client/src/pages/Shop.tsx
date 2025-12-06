@@ -37,8 +37,8 @@ export default function Shop() {
 
         {/* Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-16">
-          {filteredProducts.map((product) => (
-            <ProductCard3D key={product.id} product={product} />
+          {filteredProducts.map((product, idx) => (
+            <ProductCard3D key={product.id} product={product} index={idx} />
           ))}
         </div>
       </div>
