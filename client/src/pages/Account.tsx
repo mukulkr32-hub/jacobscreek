@@ -230,12 +230,12 @@ export default function Account() {
 
               <form onSubmit={handleLogin} className="space-y-5">
                 <div className="space-y-2">
-                  <Label className="text-white/70">Email / Mobile</Label>
+                  <Label className="text-white/70">Email</Label>
                   <div className="relative">
                     <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30 w-4 h-4" />
                     <Input 
-                      type="text"
-                      placeholder="you@example.com or 9876543210" 
+                      type="email"
+                      placeholder="you@example.com" 
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       className="pl-10 bg-white/5 border-white/10 text-white placeholder:text-white/20 focus:border-primary/50 focus:ring-primary/20" 
@@ -318,12 +318,12 @@ export default function Account() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-white/70">Email / Mobile</Label>
+                  <Label className="text-white/70">Email</Label>
                   <div className="relative">
                     <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30 w-4 h-4" />
                     <Input 
-                      type="text"
-                      placeholder="you@example.com or 9876543210" 
+                      type="email"
+                      placeholder="you@example.com" 
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       className="pl-10 bg-white/5 border-white/10 text-white placeholder:text-white/20 focus:border-primary/50 focus:ring-primary/20" 
