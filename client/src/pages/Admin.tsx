@@ -32,6 +32,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
+import ObjectUploader from "@/components/ObjectUploader";
 
 interface Product {
   id: string;
@@ -488,15 +489,10 @@ function ProductsView({ products, setProducts }: { products: Product[], setProdu
                         className="bg-black border-white/20 h-8"
                         placeholder="Product name"
                       />
-                      <div className="flex items-center gap-2">
-                        <ImageIcon size={14} className="text-white/40" />
-                        <Input 
-                          value={editForm.image} 
-                          onChange={e => setEditForm({...editForm, image: e.target.value})}
-                          className="bg-black border-white/20 h-8 text-xs"
-                          placeholder="Image URL"
-                        />
-                      </div>
+                      <ObjectUploader
+                        currentImage={editForm.image}
+                        onUploadComplete={(imagePath) => setEditForm({...editForm, image: imagePath})}
+                      />
                     </div>
                   ) : (
                     <div className="flex items-center gap-3">

@@ -6,6 +6,7 @@ import { insertUserSchema, insertProductSchema, insertOrderSchema } from "@share
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { getPayUConfig, generatePayUHash, verifyPayUResponse } from "./payuClient";
+import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 
 const ADMIN_EMAIL = "admin@maeri.in";
 const ADMIN_PASSWORD = "AMP@2025AMP";
@@ -549,6 +550,47 @@ export async function registerRoutes(
     } catch (error: any) {
       console.error("PayU failure callback error:", error);
       res.redirect(`/checkout/failure?reason=error`);
+    }
+  });
+
+  // Object Storage Routes
+  const objectStorage = new ObjectStorageService();
+
+  // Get presigned upload URL
+  app.post("/api/objects/upload", async (req, res) => {
+    try {
+      const uploadURL = await objectStorage.getObjectEntityUploadURL();
+      res.json({ uploadURL });
+    } catch (error: any) {
+      console.error("Get upload URL error:", error);
+      res.status(500).json({ error: error.message || "Failed to get upload URL" });
+    }
+  });
+
+  // Serve uploaded objects
+  app.get("/objects/*", async (req, res) => {
+    try {
+      const objectPath = req.path;
+      const file = await objectStorage.getObjectEntityFile(objectPath);
+      await objectStorage.downloadObject(file, res);
+    } catch (error) {
+      if (error instanceof ObjectNotFoundError) {
+        return res.status(404).json({ error: "Object not found" });
+      }
+      console.error("Get object error:", error);
+      res.status(500).json({ error: "Failed to get object" });
+    }
+  });
+
+  // Normalize uploaded object path for storage
+  app.post("/api/objects/normalize", async (req, res) => {
+    try {
+      const { path } = req.body;
+      const normalizedPath = objectStorage.normalizeObjectEntityPath(path);
+      res.json({ path: normalizedPath });
+    } catch (error: any) {
+      console.error("Normalize path error:", error);
+      res.status(500).json({ error: error.message || "Failed to normalize path" });
     }
   });
 
