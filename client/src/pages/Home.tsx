@@ -76,18 +76,18 @@ export default function Home() {
             <motion.img 
               src={mascotFlying} 
               alt="Flying Makhana Mascot" 
-              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-[500px] z-10 pointer-events-none"
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-[300px] z-10 pointer-events-none"
               initial={{ y: 100, opacity: 0, rotate: -10 }}
               animate={{ 
-                y: [0, -20, 0], 
-                rotate: [0, 2, -2, 0],
+                y: [0, -40, 0], 
+                rotate: [0, 5, -5, 0],
                 opacity: 1,
                 scale: 1,
                 x: 0
               }}
               transition={{ 
-                y: { duration: 6, repeat: Infinity, ease: "easeInOut" },
-                rotate: { duration: 8, repeat: Infinity, ease: "easeInOut" },
+                y: { duration: 4, repeat: Infinity, ease: "easeInOut" },
+                rotate: { duration: 6, repeat: Infinity, ease: "easeInOut" },
                 scale: { duration: 0.8, ease: "anticipate" },
                 x: { duration: 0.8, ease: "anticipate" }
               }}
