@@ -2,7 +2,7 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { products } from "@/lib/products";
 import { ProductCard3D } from "@/components/ProductCard3D";
 import mascotFlying from "@assets/generated_images/cute_3d_makhana_mascot_with_cloak_on_black.png";
-import { ArrowRight, Star } from "lucide-react";
+import { ArrowRight, Star, ChevronRight } from "lucide-react";
 import { Link } from "wouter";
 import { useState, useEffect } from "react";
 
@@ -24,6 +24,8 @@ export default function Home() {
     window.addEventListener("mousemove", handleMouseMove);
     return () => window.removeEventListener("mousemove", handleMouseMove);
   }, []);
+
+  const categories = ["Makhana", "Popcorn", "Rice Sheet"];
 
   return (
     <div className="overflow-hidden bg-background">
@@ -95,28 +97,36 @@ export default function Home() {
         </div>
       </section>
 
-      {/* FEATURED PRODUCTS */}
-      <section className="py-32 bg-background relative z-10">
-        <div className="container mx-auto px-6">
-          <div className="flex justify-between items-end mb-20">
-            <div>
-              <h2 className="text-5xl md:text-7xl font-black text-white mb-4">TRENDING</h2>
-              <p className="text-muted-foreground text-xl">Curated for the boldest palates.</p>
-            </div>
-            <Link href="/shop">
-              <a className="flex items-center gap-2 text-primary font-bold hover:text-white transition-colors text-lg group">
-                View All <ArrowRight className="group-hover:translate-x-2 transition-transform" />
-              </a>
-            </Link>
-          </div>
+      {/* CATEGORIZED SECTIONS */}
+      {categories.map((category, i) => {
+        const categoryProducts = products.filter(p => p.category === category);
+        return (
+          <section key={category} className={`py-20 relative ${i % 2 === 0 ? "bg-background" : "bg-secondary/30"}`}>
+            <div className="container mx-auto px-6">
+              <div className="flex justify-between items-end mb-12">
+                <div>
+                  <div className="flex items-center gap-4 mb-2">
+                    <span className="w-12 h-[2px] bg-primary"></span>
+                    <span className="text-primary font-bold uppercase tracking-widest text-sm">Collection 0{i+1}</span>
+                  </div>
+                  <h2 className="text-5xl md:text-7xl font-black text-white uppercase">{category}</h2>
+                </div>
+                <Link href="/shop">
+                  <a className="hidden md:flex items-center gap-2 text-muted-foreground font-bold hover:text-primary transition-colors group">
+                    View All <ChevronRight className="group-hover:translate-x-2 transition-transform w-5 h-5" />
+                  </a>
+                </Link>
+              </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {products.map((product, idx) => (
-              <ProductCard3D key={product.id} product={product} index={idx} />
-            ))}
-          </div>
-        </div>
-      </section>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                {categoryProducts.map((product, idx) => (
+                  <ProductCard3D key={product.id} product={product} index={idx} />
+                ))}
+              </div>
+            </div>
+          </section>
+        );
+      })}
 
       {/* BIG BANNER */}
       <section className="py-20 bg-primary relative overflow-hidden">
