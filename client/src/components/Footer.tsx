@@ -1,4 +1,5 @@
 import { Facebook, Instagram, Twitter } from "lucide-react";
+import { Link } from "wouter";
 
 export function Footer() {
   return (
@@ -41,7 +42,11 @@ export function Footer() {
           <p>© {new Date().getFullYear()} Maeri • Homemade Snacks</p>
           <div className="flex items-center gap-6">
             <p>Handcrafted in India</p>
-            <a href="/admin" className="hover:text-primary transition-colors">Admin</a>
+            <Link href="/admin">
+              <a className="font-bold text-primary hover:text-white transition-colors uppercase tracking-widest text-xs border border-primary/30 px-3 py-1 rounded-full hover:bg-primary hover:border-primary">
+                Admin Login
+              </a>
+            </Link>
           </div>
         </div>
       </div>
