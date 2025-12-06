@@ -39,7 +39,10 @@ export function Footer() {
         
         <div className="flex flex-col md:flex-row justify-between items-center text-sm text-white/40">
           <p>© {new Date().getFullYear()} Maeri • Homemade Snacks</p>
-          <p>Handcrafted in India</p>
+          <div className="flex items-center gap-6">
+            <p>Handcrafted in India</p>
+            <a href="/admin" className="hover:text-primary transition-colors">Admin</a>
+          </div>
         </div>
       </div>
     </footer>
