@@ -60,6 +60,6 @@ export function ProductCard3D({ product, index = 0 }: { product: Product, index?
           </div>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }
