@@ -1,14 +1,15 @@
 import { ProductCard } from "./ProductCard";
-import velvetImg from "@assets/generated_images/creamy_yogurt_coated_makhana.png";
-import onionImg from "@assets/generated_images/golden_onion_flavored_makhana.png";
-import emberImg from "@assets/generated_images/red_spicy_peri-peri_makhana.png";
-import tomatoImg from "@assets/generated_images/spiced_tomato_rice_sheets.png";
-import saltImg from "@assets/generated_images/classic_salt_rice_sheets.png";
-import cheeseImg from "@assets/generated_images/cheese_blast_popcorn.png";
-import caramelImg from "@assets/generated_images/caramel_crunch_popcorn.png";
-import butterImg from "@assets/generated_images/butter_classic_popcorn.png";
+import velvetImg from "@assets/generated_images/yogurt_makhana_edge-to-edge.png";
+import onionImg from "@assets/generated_images/onion_makhana_edge-to-edge.png";
+import emberImg from "@assets/generated_images/peri-peri_makhana_edge-to-edge.png";
+import tomatoImg from "@assets/generated_images/tomato_rice_sheets_edge-to-edge.png";
+import saltImg from "@assets/generated_images/salt_rice_sheets_edge-to-edge.png";
+import cheeseImg from "@assets/generated_images/cheese_popcorn_edge-to-edge.png";
+import caramelImg from "@assets/generated_images/caramel_popcorn_edge-to-edge.png";
+import butterImg from "@assets/generated_images/butter_popcorn_edge-to-edge.png";
+import masalaPeanutImg from "@assets/generated_images/masala_peanuts_edge-to-edge.png";
+import saltedPeanutImg from "@assets/generated_images/salted_peanuts_edge-to-edge.png";
 
-// Exporting directly for use in other components
 export const products = [
   { 
     id: "p-velvet", 
@@ -65,13 +66,26 @@ export const products = [
     price: 60, 
     desc: "Gourmet popped corn draped in rich, golden butter. The ultimate comfort food.", 
     image: butterImg 
+  },
+  { 
+    id: "p-masala-peanut", 
+    name: "Peanuts — Masala Crunch", 
+    price: 45, 
+    desc: "Crunchy roasted peanuts coated with spicy Indian masala. A protein-packed powerhouse.", 
+    image: masalaPeanutImg 
+  },
+  { 
+    id: "p-salted-peanut", 
+    name: "Peanuts — Classic Salted", 
+    price: 40, 
+    desc: "Perfectly roasted peanuts with just the right amount of salt. Simple and addictive.", 
+    image: saltedPeanutImg 
   }
 ];
 
 export function ProductGrid() {
   return (
     <section id="products" className="py-20 md:py-32 relative">
-      {/* Background Decoration */}
       <div className="absolute top-1/3 right-0 w-1/3 h-full bg-gradient-to-l from-white/40 to-transparent -z-10" />
 
       <div className="container mx-auto px-7">

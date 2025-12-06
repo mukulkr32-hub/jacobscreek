@@ -1,20 +1,22 @@
-import velvetImg from "@assets/generated_images/creamy_yogurt_makhana.png";
-import onionImg from "@assets/generated_images/golden_onion_makhana.png";
-import emberImg from "@assets/generated_images/spicy_peri_peri_makhana.png";
-import tomatoImg from "@assets/generated_images/spiced_tomato_rice_sheets.png";
-import saltImg from "@assets/generated_images/classic_salt_rice_sheets.png";
-import cheeseImg from "@assets/generated_images/cheese_popcorn.png";
-import caramelImg from "@assets/generated_images/caramel_popcorn.png";
-import butterImg from "@assets/generated_images/butter_popcorn.png";
+import velvetImg from "@assets/generated_images/yogurt_makhana_edge-to-edge.png";
+import onionImg from "@assets/generated_images/onion_makhana_edge-to-edge.png";
+import emberImg from "@assets/generated_images/peri-peri_makhana_edge-to-edge.png";
+import tomatoImg from "@assets/generated_images/tomato_rice_sheets_edge-to-edge.png";
+import saltImg from "@assets/generated_images/salt_rice_sheets_edge-to-edge.png";
+import cheeseImg from "@assets/generated_images/cheese_popcorn_edge-to-edge.png";
+import caramelImg from "@assets/generated_images/caramel_popcorn_edge-to-edge.png";
+import butterImg from "@assets/generated_images/butter_popcorn_edge-to-edge.png";
+import masalaPeanutImg from "@assets/generated_images/masala_peanuts_edge-to-edge.png";
+import saltedPeanutImg from "@assets/generated_images/salted_peanuts_edge-to-edge.png";
 
 export interface Product {
   id: string;
   name: string;
   price: number;
   desc: string;
-  category: 'Makhana' | 'Rice Sheet' | 'Popcorn';
+  category: 'Makhana' | 'Rice Sheet' | 'Popcorn' | 'Peanuts';
   image: string;
-  color: string; // For bold UI accents
+  color: string;
   sellingPoints?: string[];
 }
 
@@ -26,7 +28,7 @@ export const products: Product[] = [
     category: 'Makhana',
     desc: "Tangy yogurt and herb coating velveted onto premium foxnuts.", 
     image: velvetImg,
-    color: "#F5F5DC", // Beige
+    color: "#F5F5DC",
     sellingPoints: ["Probiotic Goodness", "Slow Roasted", "Gluten Free"]
   },
   { 
@@ -36,7 +38,7 @@ export const products: Product[] = [
     category: 'Makhana',
     desc: "Savory fried-onion flavor with a satisfying crunch.", 
     image: onionImg,
-    color: "#DAA520", // GoldenRod
+    color: "#DAA520",
     sellingPoints: ["Bold Savory Taste", "High Fiber", "Zero Trans Fat"]
   },
   { 
@@ -46,7 +48,7 @@ export const products: Product[] = [
     category: 'Makhana',
     desc: "Crisp roasted makhana dusted with spicy peri-peri seasoning.", 
     image: emberImg,
-    color: "#FF4500", // OrangeRed
+    color: "#FF4500",
     sellingPoints: ["Fiery Kick", "Protein Packed", "No Artificial Colors"]
   },
   { 
@@ -56,7 +58,7 @@ export const products: Product[] = [
     category: 'Rice Sheet',
     desc: "Tangy spanish tomato seasoning on fragile rice sheets.", 
     image: tomatoImg,
-    color: "#FF6347", // Tomato
+    color: "#FF6347",
     sellingPoints: ["Ultra Thin", "Air Fried", "100% Vegan"]
   },
   { 
@@ -66,7 +68,7 @@ export const products: Product[] = [
     category: 'Rice Sheet',
     desc: "Paper-thin rice crisps, lightly salted. Light as air.", 
     image: saltImg,
-    color: "#E0FFFF", // LightCyan
+    color: "#E0FFFF",
     sellingPoints: ["Only 3 Ingredients", "Light Snacking", "Low Calorie"]
   },
   { 
@@ -76,7 +78,7 @@ export const products: Product[] = [
     category: 'Popcorn',
     desc: "Bold cheddar cheese flavor on fluffy popcorn.", 
     image: cheeseImg,
-    color: "#FFA500", // Orange
+    color: "#FFA500",
     sellingPoints: ["Real Cheddar", "Movie Theater Style", "Non-GMO Corn"]
   },
   { 
@@ -86,7 +88,7 @@ export const products: Product[] = [
     category: 'Popcorn',
     desc: "Crunchy caramel-coated popcorn with a hint of salt.", 
     image: caramelImg,
-    color: "#D2691E", // Chocolate
+    color: "#D2691E",
     sellingPoints: ["Handcrafted Caramel", "Sweet & Salty", "Preservative Free"]
   },
   { 
@@ -96,7 +98,27 @@ export const products: Product[] = [
     category: 'Popcorn',
     desc: "Gourmet popped corn draped in rich, golden butter.", 
     image: butterImg,
-    color: "#FFD700", // Gold
+    color: "#FFD700",
     sellingPoints: ["Farm Fresh Butter", "Classic Taste", "Whole Grain"]
+  },
+  { 
+    id: "p-masala-peanut", 
+    name: "Peanuts — Masala Crunch", 
+    price: 45, 
+    category: 'Peanuts',
+    desc: "Crunchy roasted peanuts coated with spicy Indian masala.", 
+    image: masalaPeanutImg,
+    color: "#CD5C5C",
+    sellingPoints: ["High Protein", "Spicy Kick", "100% Natural"]
+  },
+  { 
+    id: "p-salted-peanut", 
+    name: "Peanuts — Classic Salted", 
+    price: 40, 
+    category: 'Peanuts',
+    desc: "Perfectly roasted peanuts with just the right amount of salt.", 
+    image: saltedPeanutImg,
+    color: "#DEB887",
+    sellingPoints: ["Heart Healthy", "Protein Rich", "Zero Additives"]
   }
 ];
