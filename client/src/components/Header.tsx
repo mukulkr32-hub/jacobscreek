@@ -43,21 +43,17 @@ export function Header() {
         </button>
 
         {/* Logo */}
-        <Link href="/">
-          <a className="font-serif text-3xl font-black tracking-tighter text-white flex items-center gap-2">
-            MAERI<span className="text-primary">.</span>
-          </a>
+        <Link href="/" className="font-serif text-3xl font-black tracking-tighter text-white flex items-center gap-2 cursor-pointer">
+          MAERI<span className="text-primary">.</span>
         </Link>
 
         {/* Desktop Nav */}
         <nav className="hidden md:flex items-center gap-8">
           {navLinks.map((link) => (
-            <Link key={link.href} href={link.href}>
-              <a className={`text-sm font-bold uppercase tracking-widest hover:text-primary transition-colors ${
+            <Link key={link.href} href={link.href} className={`text-sm font-bold uppercase tracking-widest hover:text-primary transition-colors cursor-pointer ${
                 location === link.href ? "text-primary" : "text-white/80"
               }`}>
-                {link.label}
-              </a>
+              {link.label}
             </Link>
           ))}
         </nav>
@@ -71,23 +67,19 @@ export function Header() {
             <Search className="w-5 h-5" />
           </button>
           
-          <Link href="/admin">
-            <button className="text-white/80 hover:text-primary transition-colors hidden sm:block">
-              <User className="w-5 h-5" />
-            </button>
+          <Link href="/admin" className="text-white/80 hover:text-primary transition-colors hidden sm:block cursor-pointer">
+            <User className="w-5 h-5" />
           </Link>
           
-          <Link href="/cart">
-            <a className="relative group">
-              <div className="bg-white text-black p-3 rounded-full group-hover:bg-primary group-hover:text-white transition-all duration-300">
-                <ShoppingCart className="w-5 h-5" />
-              </div>
-              {cartCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-primary text-white text-[10px] font-bold w-5 h-5 flex items-center justify-center rounded-full border-2 border-black">
-                  {cartCount}
-                </span>
-              )}
-            </a>
+          <Link href="/cart" className="relative group cursor-pointer">
+            <div className="bg-white text-black p-3 rounded-full group-hover:bg-primary group-hover:text-white transition-all duration-300">
+              <ShoppingCart className="w-5 h-5" />
+            </div>
+            {cartCount > 0 && (
+              <span className="absolute -top-1 -right-1 bg-primary text-white text-[10px] font-bold w-5 h-5 flex items-center justify-center rounded-full border-2 border-black">
+                {cartCount}
+              </span>
+            )}
           </Link>
         </div>
       </div>
@@ -109,16 +101,12 @@ export function Header() {
             </div>
             <div className="flex flex-col gap-8">
               {navLinks.map((link) => (
-                <Link key={link.href} href={link.href}>
-                  <a onClick={() => setMobileOpen(false)} className="text-4xl font-serif font-bold text-white/90 hover:text-primary transition-colors">
-                    {link.label}
-                  </a>
+                <Link key={link.href} href={link.href} className="text-4xl font-serif font-bold text-white/90 hover:text-primary transition-colors cursor-pointer" onClick={() => setMobileOpen(false)}>
+                  {link.label}
                 </Link>
               ))}
-              <Link href="/admin">
-                <a onClick={() => setMobileOpen(false)} className="text-4xl font-serif font-bold text-white/90 hover:text-primary transition-colors flex items-center gap-4">
-                  Login
-                </a>
+              <Link href="/admin" className="text-4xl font-serif font-bold text-white/90 hover:text-primary transition-colors flex items-center gap-4 cursor-pointer" onClick={() => setMobileOpen(false)}>
+                Login
               </Link>
             </div>
           </motion.div>

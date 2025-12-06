@@ -233,10 +233,8 @@ function LoginView({ onLogin }: { onLogin: () => void }) {
         </div>
         
         <div className="text-center mt-6 text-white/20 text-xs">
-          <Link href="/">
-            <a className="hover:text-white transition-colors flex items-center justify-center gap-2">
-              ← Back to Store
-            </a>
+          <Link href="/" className="hover:text-white transition-colors flex items-center justify-center gap-2 cursor-pointer">
+            ← Back to Store
           </Link>
         </div>
       </motion.div>
