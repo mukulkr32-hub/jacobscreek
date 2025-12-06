@@ -17,27 +17,6 @@ import {
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { products } from "@/lib/products";
-import { 
-  AreaChart, 
-  Area, 
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip, 
-  ResponsiveContainer,
-  BarChart,
-  Bar
-} from 'recharts';
-
-const salesData = [
-  { name: 'Mon', sales: 4000 },
-  { name: 'Tue', sales: 3000 },
-  { name: 'Wed', sales: 2000 },
-  { name: 'Thu', sales: 2780 },
-  { name: 'Fri', sales: 1890 },
-  { name: 'Sat', sales: 2390 },
-  { name: 'Sun', sales: 3490 },
-];
 
 export default function Admin() {
   const [activeTab, setActiveTab] = useState("dashboard");
@@ -161,25 +140,8 @@ function DashboardView() {
         {/* Sales Chart */}
         <div className="lg:col-span-2 bg-[#111] border border-white/5 rounded-3xl p-6">
           <h3 className="text-lg font-bold mb-6">Revenue Analytics</h3>
-          <div className="h-[300px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={salesData}>
-                <defs>
-                  <linearGradient id="colorSales" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#ff5722" stopOpacity={0.3}/>
-                    <stop offset="95%" stopColor="#ff5722" stopOpacity={0}/>
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
-                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fill: '#666'}} dy={10} />
-                <YAxis axisLine={false} tickLine={false} tick={{fill: '#666'}} />
-                <Tooltip 
-                  contentStyle={{ backgroundColor: '#000', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px' }}
-                  itemStyle={{ color: '#fff' }}
-                />
-                <Area type="monotone" dataKey="sales" stroke="#ff5722" strokeWidth={3} fillOpacity={1} fill="url(#colorSales)" />
-              </AreaChart>
-            </ResponsiveContainer>
+          <div className="h-[300px] w-full flex items-center justify-center bg-white/5 rounded-xl">
+            <p className="text-white/40">Chart visualization temporarily disabled</p>
           </div>
         </div>
 
