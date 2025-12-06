@@ -24,7 +24,8 @@ import {
   Edit2,
   X,
   Save,
-  RefreshCw
+  RefreshCw,
+  ImageIcon
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -485,12 +486,31 @@ function ProductsView({ products, setProducts }: { products: Product[], setProdu
                         value={editForm.name} 
                         onChange={e => setEditForm({...editForm, name: e.target.value})}
                         className="bg-black border-white/20 h-8"
+                        placeholder="Product name"
                       />
+                      <div className="flex items-center gap-2">
+                        <ImageIcon size={14} className="text-white/40" />
+                        <Input 
+                          value={editForm.image} 
+                          onChange={e => setEditForm({...editForm, image: e.target.value})}
+                          className="bg-black border-white/20 h-8 text-xs"
+                          placeholder="Image URL"
+                        />
+                      </div>
                     </div>
                   ) : (
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-white/10 rounded-lg p-1">
-                        <img src={product.image} alt="" className="w-full h-full object-contain" />
+                      <div className="relative group/img">
+                        <div className="w-10 h-10 bg-white/10 rounded-lg p-1">
+                          <img src={product.image} alt="" className="w-full h-full object-contain" />
+                        </div>
+                        <button 
+                          onClick={() => handleEdit(product)}
+                          className="absolute inset-0 bg-black/60 rounded-lg opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center"
+                          title="Edit image"
+                        >
+                          <ImageIcon size={14} className="text-white" />
+                        </button>
                       </div>
                       <span className="font-bold">{product.name}</span>
                     </div>

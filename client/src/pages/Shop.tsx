@@ -2,7 +2,7 @@ import { products } from "@/lib/products";
 import { ProductCard3D } from "@/components/ProductCard3D";
 import { useState } from "react";
 
-const categories = ["All", "Makhana", "Popcorn", "Rice Sheet"];
+const categories = ["All", "Makhana", "Popcorn", "Rice Sheet", "Peanuts"];
 
 export default function Shop() {
   const [activeCategory, setActiveCategory] = useState("All");
