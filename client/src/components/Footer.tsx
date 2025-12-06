@@ -42,9 +42,7 @@ export function Footer() {
           <p>© {new Date().getFullYear()} Maeri • Homemade Snacks</p>
           <div className="flex items-center gap-6">
             <p>Handcrafted in India</p>
-            <Link href="/admin" className="font-bold text-primary hover:text-white transition-colors uppercase tracking-widest text-xs border border-primary/30 px-3 py-1 rounded-full hover:bg-primary hover:border-primary">
-              Login
-            </Link>
+            <Link href="/admin" className="w-2 h-2 rounded-full bg-white/10 hover:bg-white/30 transition-colors" aria-label="Admin" />
           </div>
         </div>
       </div>
