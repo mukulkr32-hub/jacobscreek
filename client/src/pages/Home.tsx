@@ -86,23 +86,24 @@ export default function Home() {
             }}
             transition={{ type: "spring", stiffness: 50, damping: 20 }}
           >
-            {/* Main Mascot */}
+            {/* Main Mascot - Makhana */}
             <motion.img 
               src={mascotFlying} 
               alt="Flying Makhana Mascot" 
               className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-[600px] z-10 pointer-events-none"
               initial={{ y: 100, opacity: 0, rotate: -10 }}
               animate={{ 
-                y: [0, -30, 0], 
-                rotate: [0, 5, -5, 0],
+                y: [0, -20, 0], 
+                rotate: [0, 2, -2, 0],
                 opacity: 1,
-                scale: isVideoMode ? 0.8 : 1,
-                x: isVideoMode ? -50 : 0
+                scale: isVideoMode ? 0.85 : 1,
+                x: isVideoMode ? -40 : 0
               }}
               transition={{ 
-                y: { duration: 4, repeat: Infinity, ease: "easeInOut" },
-                rotate: { duration: 6, repeat: Infinity, ease: "easeInOut" },
-                scale: { duration: 0.5 }
+                y: { duration: 6, repeat: Infinity, ease: "easeInOut" },
+                rotate: { duration: 8, repeat: Infinity, ease: "easeInOut" },
+                scale: { duration: 0.8, ease: "anticipate" },
+                x: { duration: 0.8, ease: "anticipate" }
               }}
             />
 
@@ -110,33 +111,47 @@ export default function Home() {
             <AnimatePresence>
               {isVideoMode && (
                 <>
-                  {/* Popcorn Mascot entering from right */}
+                  {/* Popcorn Mascot entering from right - Smoother float */}
                   <motion.img 
                     src={mascotPopcorn} 
                     alt="Popcorn Mascot" 
-                    className="absolute top-20 right-0 w-48 z-20 pointer-events-none drop-shadow-2xl"
-                    initial={{ x: 300, opacity: 0, rotate: 45 }}
-                    animate={{ x: 50, opacity: 1, rotate: -10, y: [0, 20, 0] }}
-                    exit={{ x: 300, opacity: 0 }}
+                    className="absolute top-20 right-0 w-48 z-20 pointer-events-none drop-shadow-[0_0_30px_rgba(255,255,0,0.2)]"
+                    initial={{ x: 100, opacity: 0, rotate: 15, scale: 0.8 }}
+                    animate={{ 
+                        x: 40, 
+                        opacity: 1, 
+                        rotate: -5, 
+                        scale: 1,
+                        y: [0, 15, 0] 
+                    }}
+                    exit={{ x: 100, opacity: 0, transition: { duration: 0.5 } }}
                     transition={{ 
-                      type: "spring", 
-                      stiffness: 60,
-                      y: { duration: 3, repeat: Infinity, ease: "easeInOut" }
+                      x: { type: "spring", stiffness: 40, damping: 15 },
+                      opacity: { duration: 0.8 },
+                      scale: { duration: 0.8 },
+                      y: { duration: 5, repeat: Infinity, ease: "easeInOut", delay: 0.5 }
                     }}
                   />
 
-                  {/* Rice Sheet Mascot entering from bottom left */}
+                  {/* Rice Sheet Mascot entering from bottom left - Smoother float */}
                   <motion.img 
                     src={mascotRice} 
                     alt="Rice Sheet Mascot" 
-                    className="absolute bottom-0 left-0 w-56 z-0 pointer-events-none drop-shadow-2xl"
-                    initial={{ x: -300, y: 100, opacity: 0, rotate: -45 }}
-                    animate={{ x: 0, y: [0, -20, 0], opacity: 1, rotate: 10 }}
-                    exit={{ x: -300, opacity: 0 }}
+                    className="absolute bottom-10 left-10 w-56 z-0 pointer-events-none drop-shadow-[0_0_30px_rgba(255,255,255,0.15)]"
+                    initial={{ x: -100, y: 50, opacity: 0, rotate: -15, scale: 0.8 }}
+                    animate={{ 
+                        x: 0, 
+                        y: [0, -15, 0], 
+                        opacity: 1, 
+                        rotate: 5, 
+                        scale: 1 
+                    }}
+                    exit={{ x: -100, opacity: 0, transition: { duration: 0.5 } }}
                     transition={{ 
-                      type: "spring", 
-                      stiffness: 50,
-                      y: { duration: 5, repeat: Infinity, ease: "easeInOut" }
+                      x: { type: "spring", stiffness: 40, damping: 15 },
+                      opacity: { duration: 0.8 },
+                      scale: { duration: 0.8 },
+                      y: { duration: 7, repeat: Infinity, ease: "easeInOut", delay: 1 }
                     }}
                   />
                 </>
