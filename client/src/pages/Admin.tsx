@@ -181,7 +181,6 @@ export default function Admin() {
 }
 
 function LoginView({ onLogin }: { onLogin: () => void }) {
-  const [isLogin, setIsLogin] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [email, setEmail] = useState("");
@@ -192,23 +191,23 @@ function LoginView({ onLogin }: { onLogin: () => void }) {
     setIsLoading(true);
     
     try {
-      if (isLogin) {
-        const res = await fetch("/api/auth/login", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, password })
-        });
-        
-        const data = await res.json();
-        
-        if (res.ok && data.success) {
-          onLogin();
-          toast.success(data.user?.role === "admin" ? "Welcome back, Admin!" : "Welcome back!");
-        } else {
-          toast.error(data.error || "Invalid credentials");
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password })
+      });
+      
+      const data = await res.json();
+      
+      if (res.ok && data.success) {
+        if (data.user?.role !== "admin") {
+          toast.error("Access denied. Admin only.");
+          return;
         }
+        onLogin();
+        toast.success("Welcome back, Admin!");
       } else {
-        toast.error("Please contact admin to create an account");
+        toast.error(data.error || "Invalid credentials");
       }
     } catch (error) {
       console.error("Auth error:", error);
@@ -234,27 +233,13 @@ function LoginView({ onLogin }: { onLogin: () => void }) {
         <div className="bg-[#0a0a0a] border border-white/10 rounded-3xl p-8 shadow-[0_0_50px_rgba(0,0,0,0.5)] backdrop-blur-xl">
           <div className="text-center mb-8">
             <div className="w-12 h-12 bg-primary rounded-xl flex items-center justify-center font-bold text-black text-2xl mx-auto mb-4 shadow-[0_0_20px_rgba(255,87,34,0.3)]">M</div>
-            <h1 className="text-2xl font-bold text-white mb-2">
-              {isLogin ? "Welcome Back" : "Create Account"}
-            </h1>
-            <p className="text-white/40 text-sm">
-              {isLogin ? "Enter your details to access your account" : "Join the Maeri community today"}
-            </p>
+            <h1 className="text-2xl font-bold text-white mb-2">Admin Login</h1>
+            <p className="text-white/40 text-sm">Enter your credentials to access the dashboard</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">
-            {!isLogin && (
-              <div className="space-y-2">
-                <Label className="text-white/70">Full Name</Label>
-                <div className="relative">
-                  <User className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30 w-4 h-4" />
-                  <Input placeholder="John Doe" className="pl-10 bg-white/5 border-white/10 text-white placeholder:text-white/20 focus:border-primary/50 focus:ring-primary/20" required />
-                </div>
-              </div>
-            )}
-
             <div className="space-y-2">
-              <Label className="text-white/70">Email or Mobile</Label>
+              <Label className="text-white/70">Email</Label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30 w-4 h-4" />
                 <Input 
@@ -268,14 +253,7 @@ function LoginView({ onLogin }: { onLogin: () => void }) {
             </div>
 
             <div className="space-y-2">
-              <div className="flex justify-between items-center">
-                <Label className="text-white/70">Password</Label>
-                {isLogin && (
-                  <button type="button" className="text-xs text-primary hover:text-primary/80 transition-colors">
-                    Forgot Password?
-                  </button>
-                )}
-              </div>
+              <Label className="text-white/70">Password</Label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30 w-4 h-4" />
                 <Input 
@@ -304,25 +282,13 @@ function LoginView({ onLogin }: { onLogin: () => void }) {
               {isLoading ? (
                 <div className="flex items-center gap-2">
                   <span className="w-4 h-4 border-2 border-black/30 border-t-black rounded-full animate-spin" />
-                  Processing...
+                  Signing in...
                 </div>
               ) : (
-                isLogin ? "Sign In" : "Create Account"
+                "Sign In"
               )}
             </Button>
           </form>
-
-          <div className="mt-8 text-center">
-            <p className="text-white/40 text-sm">
-              {isLogin ? "Don't have an account?" : "Already have an account?"}
-              <button 
-                onClick={() => setIsLogin(!isLogin)}
-                className="text-primary font-bold ml-2 hover:underline"
-              >
-                {isLogin ? "Sign Up" : "Sign In"}
-              </button>
-            </p>
-          </div>
         </div>
         
         <div className="text-center mt-6 text-white/20 text-xs">
