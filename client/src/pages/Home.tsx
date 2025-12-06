@@ -1,14 +1,17 @@
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
 import { products } from "@/lib/products";
 import { ProductCard3D } from "@/components/ProductCard3D";
 import mascotFlying from "@assets/generated_images/cute_3d_makhana_mascot_with_cloak_on_black.png";
-import { ArrowRight, Star, ChevronRight } from "lucide-react";
+import mascotPopcorn from "@assets/generated_images/cute_3d_popcorn_mascot_flying_on_black.png";
+import mascotRice from "@assets/generated_images/cute_3d_rice_sheet_mascot_flying_on_black.png";
+import { ArrowRight, Star, ChevronRight, Play } from "lucide-react";
 import { Link } from "wouter";
 import { useState, useEffect } from "react";
 
 export default function Home() {
   const { scrollY } = useScroll();
   const y1 = useTransform(scrollY, [0, 500], [0, 100]);
+  const [isVideoMode, setIsVideoMode] = useState(false);
   
   // Mouse movement effect
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
@@ -61,8 +64,14 @@ export default function Home() {
                   Shop Now
                 </a>
               </Link>
-              <button className="flex items-center gap-2 text-white font-bold hover:text-primary transition-colors">
-                Watch Video <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center border border-white/20">▶</div>
+              <button 
+                onClick={() => setIsVideoMode(!isVideoMode)}
+                className="flex items-center gap-2 text-white font-bold hover:text-primary transition-colors group"
+              >
+                {isVideoMode ? "Close Party" : "Watch Video"} 
+                <div className={`w-10 h-10 rounded-full bg-white/10 flex items-center justify-center border border-white/20 group-hover:bg-white/20 transition-all ${isVideoMode ? "bg-primary text-white border-primary" : ""}`}>
+                  {isVideoMode ? "×" : "▶"}
+                </div>
               </button>
             </div>
           </motion.div>
@@ -70,29 +79,69 @@ export default function Home() {
           {/* Flying Mascot - Dynamic Movement */}
           <motion.div 
             style={{ y: y1 }} 
-            className="relative hidden md:block"
+            className="relative hidden md:block h-[600px] w-full"
             animate={{ 
               x: mousePosition.x * -1, 
               y: mousePosition.y * -1 
             }}
             transition={{ type: "spring", stiffness: 50, damping: 20 }}
           >
+            {/* Main Mascot */}
             <motion.img 
               src={mascotFlying} 
               alt="Flying Makhana Mascot" 
-              className="w-full max-w-[700px] z-10 relative pointer-events-none"
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-[600px] z-10 pointer-events-none"
               initial={{ y: 100, opacity: 0, rotate: -10 }}
               animate={{ 
                 y: [0, -30, 0], 
                 rotate: [0, 5, -5, 0],
-                opacity: 1 
+                opacity: 1,
+                scale: isVideoMode ? 0.8 : 1,
+                x: isVideoMode ? -50 : 0
               }}
               transition={{ 
                 y: { duration: 4, repeat: Infinity, ease: "easeInOut" },
                 rotate: { duration: 6, repeat: Infinity, ease: "easeInOut" },
-                opacity: { duration: 0.8 }
+                scale: { duration: 0.5 }
               }}
             />
+
+            {/* Joining Mascots */}
+            <AnimatePresence>
+              {isVideoMode && (
+                <>
+                  {/* Popcorn Mascot entering from right */}
+                  <motion.img 
+                    src={mascotPopcorn} 
+                    alt="Popcorn Mascot" 
+                    className="absolute top-20 right-0 w-48 z-20 pointer-events-none drop-shadow-2xl"
+                    initial={{ x: 300, opacity: 0, rotate: 45 }}
+                    animate={{ x: 50, opacity: 1, rotate: -10, y: [0, 20, 0] }}
+                    exit={{ x: 300, opacity: 0 }}
+                    transition={{ 
+                      type: "spring", 
+                      stiffness: 60,
+                      y: { duration: 3, repeat: Infinity, ease: "easeInOut" }
+                    }}
+                  />
+
+                  {/* Rice Sheet Mascot entering from bottom left */}
+                  <motion.img 
+                    src={mascotRice} 
+                    alt="Rice Sheet Mascot" 
+                    className="absolute bottom-0 left-0 w-56 z-0 pointer-events-none drop-shadow-2xl"
+                    initial={{ x: -300, y: 100, opacity: 0, rotate: -45 }}
+                    animate={{ x: 0, y: [0, -20, 0], opacity: 1, rotate: 10 }}
+                    exit={{ x: -300, opacity: 0 }}
+                    transition={{ 
+                      type: "spring", 
+                      stiffness: 50,
+                      y: { duration: 5, repeat: Infinity, ease: "easeInOut" }
+                    }}
+                  />
+                </>
+              )}
+            </AnimatePresence>
           </motion.div>
         </div>
       </section>
