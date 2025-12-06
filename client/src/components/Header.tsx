@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useCart } from "@/lib/cart-context";
 import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 
 export function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -22,6 +23,10 @@ export function Header() {
     { href: "/shop", label: "Shop All" },
     { href: "/about", label: "Our Story" },
   ];
+
+  const handleSearch = () => {
+    toast.info("Search functionality coming soon!");
+  };
 
   return (
     <header
@@ -59,12 +64,18 @@ export function Header() {
 
         {/* Actions */}
         <div className="flex items-center gap-4">
-          <button className="text-white/80 hover:text-primary transition-colors hidden sm:block">
+          <button 
+            onClick={handleSearch}
+            className="text-white/80 hover:text-primary transition-colors hidden sm:block"
+          >
             <Search className="w-5 h-5" />
           </button>
-          <button className="text-white/80 hover:text-primary transition-colors hidden sm:block">
-            <User className="w-5 h-5" />
-          </button>
+          
+          <Link href="/admin">
+            <button className="text-white/80 hover:text-primary transition-colors hidden sm:block">
+              <User className="w-5 h-5" />
+            </button>
+          </Link>
           
           <Link href="/cart">
             <a className="relative group">
@@ -104,6 +115,11 @@ export function Header() {
                   </a>
                 </Link>
               ))}
+              <Link href="/admin">
+                <a onClick={() => setMobileOpen(false)} className="text-4xl font-serif font-bold text-white/90 hover:text-primary transition-colors flex items-center gap-4">
+                  Login
+                </a>
+              </Link>
             </div>
           </motion.div>
         )}
