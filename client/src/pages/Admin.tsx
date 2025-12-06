@@ -120,6 +120,8 @@ function LoginView({ onLogin }: { onLogin: () => void }) {
   const [isLogin, setIsLogin] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -128,8 +130,26 @@ function LoginView({ onLogin }: { onLogin: () => void }) {
     // Mock login delay
     setTimeout(() => {
       setIsLoading(false);
-      onLogin();
-      toast.success(isLogin ? "Welcome back!" : "Account created successfully!");
+      
+      if (isLogin) {
+        // Hardcoded admin credentials check
+        if (email === "admin@maeri.in" && password === "admin123") {
+          onLogin();
+          toast.success("Welcome back, Admin!");
+        } else {
+          // Allow generic user login too, but maybe different toast
+          if (email && password.length >= 6) {
+            onLogin();
+            toast.success("Welcome back!");
+          } else {
+            toast.error("Invalid credentials");
+          }
+        }
+      } else {
+        // Mock signup
+        onLogin();
+        toast.success("Account created successfully!");
+      }
     }, 1500);
   };
 
@@ -172,7 +192,13 @@ function LoginView({ onLogin }: { onLogin: () => void }) {
               <Label className="text-white/70">Email or Mobile</Label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30 w-4 h-4" />
-                <Input placeholder="hello@example.com" className="pl-10 bg-white/5 border-white/10 text-white placeholder:text-white/20 focus:border-primary/50 focus:ring-primary/20" required />
+                <Input 
+                  placeholder="admin@maeri.in" 
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="pl-10 bg-white/5 border-white/10 text-white placeholder:text-white/20 focus:border-primary/50 focus:ring-primary/20" 
+                  required 
+                />
               </div>
             </div>
 
@@ -190,6 +216,8 @@ function LoginView({ onLogin }: { onLogin: () => void }) {
                 <Input 
                   type={showPassword ? "text" : "password"} 
                   placeholder="••••••••" 
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                   className="pl-10 pr-10 bg-white/5 border-white/10 text-white placeholder:text-white/20 focus:border-primary/50 focus:ring-primary/20" 
                   required 
                 />
