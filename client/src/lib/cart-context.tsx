@@ -29,14 +29,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
       [product.id]: (prev[product.id] || 0) + 1,
     }));
     
-    toast.success(`${product.name} added to stash!`, {
+    toast.success(`${product.name} added to cart!`, {
       style: {
-        background: '#FF5722',
+        background: 'linear-gradient(135deg, #22c55e 0%, #16a34a 100%)',
         color: '#fff',
-        border: '1px solid rgba(255,255,255,0.1)',
-        fontWeight: 'bold',
+        border: 'none',
+        fontWeight: '600',
+        borderRadius: '12px',
+        boxShadow: '0 10px 40px rgba(34, 197, 94, 0.3)',
       },
-      description: "Check your haul in the cart.",
+      description: "View your cart anytime",
+      duration: 2000,
     });
   };
 

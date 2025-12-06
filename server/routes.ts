@@ -8,6 +8,8 @@ import { z } from "zod";
 import { getPayUConfig, generatePayUHash, verifyPayUResponse } from "./payuClient";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 import { getRazorpayConfig, createRazorpayOrder, verifyRazorpaySignature } from "./razorpayClient";
+import express from "express";
+import path from "path";
 
 const ADMIN_EMAIL = "admin@maeri.in";
 const ADMIN_PASSWORD = "AMP@2025AMP";
@@ -16,6 +18,10 @@ export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
+
+  // Serve attached_assets as /assets for product images
+  const assetsPath = path.resolve(process.cwd(), "attached_assets");
+  app.use("/assets", express.static(assetsPath));
 
   app.post("/api/auth/send-otp", async (req, res) => {
     try {
