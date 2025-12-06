@@ -1,7 +1,7 @@
 import { motion, useScroll, useTransform } from "framer-motion";
 import { products } from "@/lib/products";
 import { ProductCard3D } from "@/components/ProductCard3D";
-import mascotFlying from "@assets/generated_images/flying_makhana_mascot_isolated.png";
+import mascotFlying from "@assets/generated_images/flying_makhana_mascot_on_black.png";
 import { ArrowRight, Star } from "lucide-react";
 import { Link } from "wouter";
 import { useState, useEffect } from "react";
@@ -78,7 +78,7 @@ export default function Home() {
             <motion.img 
               src={mascotFlying} 
               alt="Flying Makhana Mascot" 
-              className="w-full max-w-[700px] drop-shadow-[0_30px_60px_rgba(255,87,34,0.3)] z-10 relative mix-blend-lighten"
+              className="w-full max-w-[700px] z-10 relative mix-blend-screen pointer-events-none"
               initial={{ y: 100, opacity: 0, rotate: -10 }}
               animate={{ 
                 y: [0, -30, 0], 
