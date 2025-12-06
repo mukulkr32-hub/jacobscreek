@@ -13,7 +13,7 @@ export function ProductCard3D({ product, index = 0 }: { product: Product, index?
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.5, delay: index * 0.1 }}
-      className="group relative h-[480px] w-full perspective-1000"
+      className="group relative h-[540px] w-full perspective-1000"
     >
       <div className="relative h-full w-full transition-all duration-500 transform-style-3d group-hover:rotate-y-12">
         {/* Card Base */}
@@ -25,7 +25,7 @@ export function ProductCard3D({ product, index = 0 }: { product: Product, index?
           />
           
           {/* Image Container */}
-          <div className="h-[55%] w-full p-8 flex items-center justify-center relative z-10">
+          <div className="h-[50%] w-full p-8 flex items-center justify-center relative z-10">
             <motion.img 
               src={product.image} 
               alt={product.name}
@@ -45,7 +45,7 @@ export function ProductCard3D({ product, index = 0 }: { product: Product, index?
           </div>
 
           {/* Content */}
-          <div className="h-[45%] p-6 flex flex-col justify-between relative z-20 bg-gradient-to-t from-black/80 to-transparent">
+          <div className="h-[50%] p-6 flex flex-col justify-end relative z-20 bg-gradient-to-t from-black/90 via-black/60 to-transparent">
             <div>
               <div className="flex justify-between items-start mb-2">
                  <span className="text-xs font-bold uppercase tracking-widest text-white/50">{product.category}</span>
@@ -59,7 +59,7 @@ export function ProductCard3D({ product, index = 0 }: { product: Product, index?
               <p className="text-sm text-muted-foreground line-clamp-2 mb-3">{product.desc}</p>
               
               {/* Selling Points */}
-              <div className="flex flex-wrap gap-2 mb-2">
+              <div className="flex flex-wrap gap-2 mb-4">
                 {product.sellingPoints?.slice(0, 2).map((point, i) => (
                   <span key={i} className="text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded bg-white/10 text-white/80 border border-white/10">
                     {point}
@@ -70,7 +70,7 @@ export function ProductCard3D({ product, index = 0 }: { product: Product, index?
 
             <button 
               onClick={() => addToCart({ id: product.id, name: product.name, price: product.price })}
-              className="w-full mt-4 bg-white text-black font-bold py-3 rounded-xl hover:bg-primary hover:text-white transition-all flex items-center justify-center gap-2 active:scale-95"
+              className="w-full bg-white text-black font-bold py-3 rounded-xl hover:bg-primary hover:text-white transition-all flex items-center justify-center gap-2 active:scale-95 shadow-lg z-30 relative"
             >
               <ShoppingBag className="w-4 h-4" />
               Add to Cart
