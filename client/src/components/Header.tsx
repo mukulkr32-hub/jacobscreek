@@ -67,7 +67,7 @@ export function Header() {
             <Search className="w-5 h-5" />
           </button>
           
-          <Link href="/admin" className="text-white/80 hover:text-primary transition-colors hidden sm:block cursor-pointer">
+          <Link href="/account" className="text-white/80 hover:text-primary transition-colors hidden sm:block cursor-pointer">
             <User className="w-5 h-5" />
           </Link>
           
@@ -105,7 +105,7 @@ export function Header() {
                   {link.label}
                 </Link>
               ))}
-              <Link href="/admin" className="text-4xl font-serif font-bold text-white/90 hover:text-primary transition-colors flex items-center gap-4 cursor-pointer" onClick={() => setMobileOpen(false)}>
+              <Link href="/account" className="text-4xl font-serif font-bold text-white/90 hover:text-primary transition-colors flex items-center gap-4 cursor-pointer" onClick={() => setMobileOpen(false)}>
                 Login
               </Link>
             </div>

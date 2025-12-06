@@ -11,12 +11,16 @@ import Shop from "@/pages/Shop";
 import Cart from "@/pages/Cart";
 import ProductDetail from "@/pages/ProductDetail";
 import Admin from "@/pages/Admin";
+import Account from "@/pages/Account";
 
 function Router() {
   return (
     <Switch>
       {/* Admin Route - No Layout */}
       <Route path="/admin" component={Admin} />
+      
+      {/* Account Route - No Layout */}
+      <Route path="/account" component={Account} />
       
       {/* Public Routes - With Layout */}
       <Route>
