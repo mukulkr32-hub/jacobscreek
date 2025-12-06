@@ -7,6 +7,7 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { getPayUConfig, generatePayUHash, verifyPayUResponse } from "./payuClient";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
+import { getRazorpayConfig, createRazorpayOrder, verifyRazorpaySignature } from "./razorpayClient";
 
 const ADMIN_EMAIL = "admin@maeri.in";
 const ADMIN_PASSWORD = "AMP@2025AMP";
@@ -591,6 +592,118 @@ export async function registerRoutes(
     } catch (error: any) {
       console.error("Normalize path error:", error);
       res.status(500).json({ error: error.message || "Failed to normalize path" });
+    }
+  });
+
+  // Razorpay Routes
+  app.get("/api/razorpay/config", async (req, res) => {
+    try {
+      const config = getRazorpayConfig();
+      res.json({ 
+        keyId: config.keyId,
+        isConfigured: config.isConfigured,
+      });
+    } catch (error: any) {
+      res.json({ 
+        isConfigured: false,
+        error: "Razorpay not configured. Please add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET.",
+      });
+    }
+  });
+
+  app.post("/api/checkout/create-razorpay-order", async (req, res) => {
+    try {
+      const { items, customerEmail, customerName, customerPhone, shippingAddress } = req.body;
+      
+      if (!items || !Array.isArray(items) || items.length === 0) {
+        return res.status(400).json({ error: "Cart items are required" });
+      }
+
+      if (!customerEmail || !customerName || !shippingAddress) {
+        return res.status(400).json({ error: "Customer details and shipping address are required" });
+      }
+
+      const allProducts = await storage.getProducts();
+      
+      const validatedItems: { id: string; name: string; price: number; qty: number }[] = [];
+      for (const item of items) {
+        const product = allProducts.find((p: any) => p.id === item.id);
+        if (!product) {
+          return res.status(400).json({ error: `Product ${item.id} not found` });
+        }
+        validatedItems.push({
+          id: product.id,
+          name: product.name,
+          price: product.price,
+          qty: item.quantity,
+        });
+      }
+
+      const total = validatedItems.reduce((sum, item) => sum + (item.price * item.qty), 0);
+
+      const order = await storage.createOrder({
+        customerName,
+        customerEmail,
+        customerPhone: customerPhone || '',
+        shippingAddress,
+        items: validatedItems,
+        totalAmount: total,
+        status: 'pending',
+      });
+
+      const razorpayOrder = await createRazorpayOrder(total, "INR", order.id);
+
+      await storage.updateOrderPayment(order.id, razorpayOrder.id, 'pending');
+
+      const config = getRazorpayConfig();
+
+      res.json({ 
+        orderId: order.id,
+        razorpayOrderId: razorpayOrder.id,
+        amount: total * 100,
+        currency: "INR",
+        keyId: config.keyId,
+        customerName,
+        customerEmail,
+        customerPhone: customerPhone || '',
+      });
+    } catch (error: any) {
+      console.error("Create Razorpay order error:", error);
+      res.status(500).json({ error: error.message || "Failed to create order" });
+    }
+  });
+
+  app.post("/api/razorpay/verify", async (req, res) => {
+    try {
+      const { razorpay_order_id, razorpay_payment_id, razorpay_signature, orderId } = req.body;
+
+      if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature || !orderId) {
+        return res.status(400).json({ error: "Missing payment verification data" });
+      }
+
+      const isValid = verifyRazorpaySignature(razorpay_order_id, razorpay_payment_id, razorpay_signature);
+
+      if (!isValid) {
+        return res.status(400).json({ error: "Invalid payment signature" });
+      }
+
+      const order = await storage.getOrder(orderId);
+      if (!order) {
+        return res.status(404).json({ error: "Order not found" });
+      }
+
+      await storage.updateOrderPayment(orderId, razorpay_payment_id, 'confirmed');
+      
+      await sendOrderConfirmation(order.customerEmail, order);
+
+      res.json({ 
+        success: true,
+        orderId,
+        message: "Payment verified successfully",
+      });
+    } catch (error: any) {
+      console.error("Razorpay verify error:", error);
+      res.status(500).json({ error: error.message || "Failed to verify payment" });
     }
   });
 
