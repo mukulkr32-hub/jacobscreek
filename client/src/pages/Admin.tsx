@@ -147,7 +147,7 @@ function LoginView({ onLogin }: { onLogin: () => void }) {
       
       if (isLogin) {
         // Hardcoded admin credentials check
-        if (email === "admin@maeri.in" && password === "admin123") {
+        if (email === "admin@maeri.in" && password === "AMP@2025AMP") {
           onLogin();
           toast.success("Welcome back, Admin!");
         } else {
